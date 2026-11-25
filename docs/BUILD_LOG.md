@@ -1446,3 +1446,71 @@ instead of a result. Installed from `requirements.txt`.
 | V-11 provenance, both backends | pass |
 | SQLite identity | pass |
 | contracts / imports / boundaries | all clean |
+
+## 2026-11-25 — Context budget: the learned context was the first thing the planner lost
+
+Branch `perf/context-budget`. Not merged, not deployed. Full analysis and the
+decisions it leaves open: `docs/ANALYSIS-context-memory-capacity.md`.
+
+The local planner's window is 4,096 tokens (`ollama ps`). The agent system prompt and
+ten tool schemas take 2,215 of them before anyone speaks, and Ollama drops the OLDEST
+tokens when a prompt overflows. The prior-conversation digest and durable memory are the
+oldest non-system content, so on a long thread they were the first thing lost, silently.
+Measured: a digest fact recalled 7/8 inside the window and 0/8 past it.
+
+### What changed
+
+- `app/services/context_budget.py` (new, Memory & Knowledge; registered in
+  `ownership.yaml`, reached only through the facade): a fitted token estimator,
+  two-channel memory selection (standing + relevance, BM25 + exponential recency +
+  provenance), and priority-ordered prompt trimming that reports what it shed (MK-5).
+- `agent_loop.py`: budgets its own prompt; pins the goal; memory is chosen from the whole
+  store under a budget and rendered compactly (3.0x fewer tokens than the JSON it
+  replaces); tool results are capped to what fits.
+- `memory_tool.py`: appends are serialised per (workspace, user). 39/40 concurrent
+  appends were lost on SQLite and 33/40 on Postgres; 0/40 after, on both.
+- `agent_retrieval.py`: a failed embedding is no longer cached for 5 minutes or searched
+  with.
+- `tests/test_agent_loop_refinements.py`: repaired. It patched `agent_loop.MODEL_REGISTRY`,
+  which Stage 4 removed; two tests had been erroring on `main`, and CI does not run unit
+  tests, which is why nobody saw it.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (context_budget, loop budget, embedding, concurrency, refinements) | 44 pass |
+| the new loop test and the embedding test fail against the old code | yes (3/4 and 2/4) |
+| contracts / imports / boundaries / migrations gates | clean, 0 new violations |
+| V-11 provenance, both backends | 12/12 |
+| concurrency, SQLite and Postgres (throwaway container, not production) | 0 lost |
+| live A/B on qwen2.5:7b, old loop from `main` vs new, 8 trials, long thread | 0/8 -> 8/8 |
+| same, control where everything fits | 8/8 -> 8/8 |
+| `measure_context_window.py calibrate` | worst text 0.99x |
+
+### Found while building, and corrected
+
+- **My first token estimator was wrong in both directions.** One chars/token ratio per
+  kind of text ran 0.24x-1.90x of the true count. Qwen tokenizes every digit separately.
+  Replaced with a fit; the calibration script now gates it and caught a real Spanish
+  undercount (0.94x) that hand-picked fixtures missed. Treating accented letters as part
+  of a word was tried and was worse.
+- **The first live run hung with the GPU idle.** The loop had finished; the aiosqlite
+  worker thread kept the process alive. Not a model problem.
+- **A bug in my own trimmer**: a trimmed tool-result stub was re-tagged as an old "turn"
+  and dropped, and the goal could be dropped as old history from iteration 2. Both now
+  have regression tests.
+
+### Stated plainly, not done
+
+- Lexical selection cannot bridge a paraphrase: 3/8 on a question sharing no word with
+  the fact. Semantic matching needs an embedding-provider decision (analysis 7.2).
+- At a 4k window the safety margin costs 666 of the 1,481 free tokens. Raising the
+  planner to 8k (+0.38 GB, measured) returns it; that changes production runtime config,
+  so it is left to you (analysis 7.1).
+- No zero-vector embedding is stored in production today; the
+  embedding fallback remains a latent hazard on the write paths, left unchanged.
+- The memory store is still a JSON array; MK-3 (append-only) is not true of it. This
+  branch's atomic append is a stopgap for Stage 5, not a substitute.
+- Not measured: latency through the voice path, and whether trimming perturbs Ollama's
+  prompt-prefix cache between iterations.

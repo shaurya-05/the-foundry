@@ -114,8 +114,13 @@ async def build_context(
     try:
         cache_key = f"embed:{hashlib.sha256(question[:200].encode()).hexdigest()}"
         q_vec = await cache_get(cache_key)
-        if q_vec is None:
+        if not q_vec or not any(q_vec):      # miss, or a zero vector cached before this fix
             q_vec = await embed_text(question)
+            if not any(q_vec):
+                # embed_text() returns a zero vector on ANY provider failure. Caching it
+                # pinned the failure for 5 minutes and searching with it returns
+                # NaN-ordered noise; fall through to "no semantic hits" instead.
+                raise RuntimeError("embedding provider unavailable")
             await cache_set(cache_key, q_vec, ttl=300)
         rows = await graph_repo.semantic_search_docs(
             conn, workspace_id, q_vec, k=MAX_DOC_HITS, venture_id=venture_id,

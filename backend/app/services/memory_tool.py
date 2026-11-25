@@ -20,6 +20,7 @@ register_tool() calls at the bottom) -- there's no separate "activate"
 step. Whatever eventually builds the Stage 4 loop just needs to import
 this module (directly, or transitively) before reading TOOL_REGISTRY.
 """
+import asyncio
 import json
 from datetime import datetime, timezone
 
@@ -32,6 +33,53 @@ log = structlog.get_logger()
 
 VALID_SOURCES = ("user_stated", "agent_inferred", "conversation_digest")
 MAX_MEMORY_ENTRIES = 120
+
+# Appends are read-modify-write on one JSONB array, so they must be serialised
+# per (workspace, user). Without this, N concurrent writers all read the same
+# array and the last UPSERT wins: measured on SQLite, 39 of 40 concurrent
+# appends were silently dropped (tests/test_memory_concurrency.py). The
+# in-process lock covers SQLite (single process by construction) and the
+# single-worker Postgres deployment; the advisory lock below extends that to
+# multiple processes on Postgres.
+_append_locks: dict[tuple[str, str], asyncio.Lock] = {}
+
+
+def _lock_for(workspace_id: str, user_id: str) -> asyncio.Lock:
+    key = (workspace_id, user_id)
+    lock = _append_locks.get(key)
+    if lock is None:
+        lock = _append_locks[key] = asyncio.Lock()
+    return lock
+
+
+async def _read_modify_write(conn, workspace_id: str, user_id: str, entry: dict) -> None:
+    row = await conn.fetchrow(
+        "SELECT content FROM agent_memory WHERE workspace_id=$1 AND user_id=$2",
+        workspace_id, user_id,
+    )
+    existing = []
+    if row is not None:
+        raw = row["content"]
+        existing = raw if isinstance(raw, list) else json.loads(raw)
+    existing.append(entry)
+    if len(existing) > MAX_MEMORY_ENTRIES:
+        # Drop oldest conversation digests first, then trim from the front
+        while len(existing) > MAX_MEMORY_ENTRIES:
+            dig_idx = next((i for i, e in enumerate(existing) if e.get("source") == "conversation_digest"), None)
+            if dig_idx is not None:
+                existing.pop(dig_idx)
+            else:
+                existing = existing[-MAX_MEMORY_ENTRIES:]
+                break
+    await conn.execute(
+        """
+        INSERT INTO agent_memory (workspace_id, user_id, content)
+        VALUES ($1, $2, $3::jsonb)
+        ON CONFLICT (workspace_id, user_id)
+        DO UPDATE SET content = $3::jsonb
+        """,
+        workspace_id, user_id, json.dumps(existing),
+    )
 
 
 async def append_memory_entry(
@@ -55,35 +103,23 @@ async def append_memory_entry(
         "source": source,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    pool = await get_pool()
-    async with pool.acquire() as conn:
-        row = await conn.fetchrow(
-            "SELECT content FROM agent_memory WHERE workspace_id=$1 AND user_id=$2",
-            workspace_id, user_id,
-        )
-        existing = []
-        if row is not None:
-            raw = row["content"]
-            existing = raw if isinstance(raw, list) else json.loads(raw)
-        existing.append(entry)
-        if len(existing) > MAX_MEMORY_ENTRIES:
-            # Drop oldest conversation digests first, then trim from the front
-            while len(existing) > MAX_MEMORY_ENTRIES:
-                dig_idx = next((i for i, e in enumerate(existing) if e.get("source") == "conversation_digest"), None)
-                if dig_idx is not None:
-                    existing.pop(dig_idx)
-                else:
-                    existing = existing[-MAX_MEMORY_ENTRIES:]
-                    break
-        await conn.execute(
-            """
-            INSERT INTO agent_memory (workspace_id, user_id, content)
-            VALUES ($1, $2, $3::jsonb)
-            ON CONFLICT (workspace_id, user_id)
-            DO UPDATE SET content = $3::jsonb
-            """,
-            workspace_id, user_id, json.dumps(existing),
-        )
+    async with _lock_for(workspace_id, user_id):
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            begin = getattr(conn, "transaction", None)
+            if begin is not None:
+                # asyncpg (Postgres). The SQLite shim has no transaction().
+                # A transaction-scoped advisory lock serialises writers across
+                # processes and also covers the first-insert case that
+                # SELECT ... FOR UPDATE cannot (no row exists to lock yet).
+                async with begin():
+                    await conn.execute(
+                        "SELECT pg_advisory_xact_lock(hashtext($1))",
+                        f"agent_memory:{workspace_id}:{user_id}",
+                    )
+                    await _read_modify_write(conn, workspace_id, user_id, entry)
+            else:
+                await _read_modify_write(conn, workspace_id, user_id, entry)
     return entry
 
 

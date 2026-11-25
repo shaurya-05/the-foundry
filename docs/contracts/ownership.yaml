@@ -136,6 +136,7 @@ services:
       - app/services/graph_repo.py
       - app/services/graph.py
       - app/services/context_engine.py
+      - app/services/context_budget.py
       - app/routers/knowledge.py
       - app/routers/context.py
 

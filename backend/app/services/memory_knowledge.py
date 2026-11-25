@@ -99,6 +99,34 @@ def generate_insights(*args: Any, **kwargs: Any) -> Any:
     return _g(*args, **kwargs)
 
 
+# ─── Context budgeting (MK-5) ────────────────────────────────────────────────
+# What enters the planner's prompt is bounded and the caller is told what did
+# not fit. Named pass-throughs, like the graph repository below: handing back
+# `context_budget` itself would satisfy the import checker while narrowing
+# nothing.
+def estimate_tokens(text: str) -> int:
+    from app.services import context_budget
+    return context_budget.estimate_tokens(text)
+
+
+def select_memory(*a: Any, **k: Any) -> Any:
+    """Contract: read_memory (query, limit -> entries, truncated). Returns
+    (entries, report); report.dropped is MK-5's "told, not silently partial"."""
+    from app.services import context_budget
+    return context_budget.select_memory(*a, **k)
+
+
+def render_memory(entries: Any) -> str:
+    from app.services import context_budget
+    return context_budget.render_memory(entries)
+
+
+def trim_messages_to_budget(*a: Any, **k: Any) -> Any:
+    """Contract: build_planner_context (token_budget -> dropped_for_budget)."""
+    from app.services import context_budget
+    return context_budget.trim_messages_to_budget(*a, **k)
+
+
 # ─── The workspace graph ─────────────────────────────────────────────────────
 async def get_connections(*args: Any, **kwargs: Any) -> Any:
     from app.services.graph import get_connections as _g
