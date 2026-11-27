@@ -126,6 +126,18 @@ export const api = {
       { method: 'POST' },
     ),
   },
+  brief: {
+    today: (refresh = false) =>
+      req<Brief>(`/api/brief/today?refresh=${refresh ? 'true' : 'false'}&date=${localDateISO()}`),
+    event: (id: string, event_type: BriefEventType, item_id?: string) =>
+      req<{ ok: boolean }>(`/api/brief/${id}/events`, { method: 'POST', body: JSON.stringify({ event_type, item_id }) }),
+    taskFromItem: (id: string, itemId: string) =>
+      req<{ id: string; title: string; status: string; priority: string }>(
+        `/api/brief/${id}/items/${encodeURIComponent(itemId)}/task`, { method: 'POST' }),
+    sources: () => req<BriefSources>('/api/brief/sources'),
+    setSources: (repos: string[]) =>
+      req<BriefSources>('/api/brief/sources', { method: 'PUT', body: JSON.stringify({ repos }) }),
+  },
   command: {
     parse: (raw_input: string) => req<ParsedCommand>('/api/command/parse', { method: 'POST', body: JSON.stringify({ raw_input }) }),
     history: () => req('/api/command/history'),
@@ -225,6 +237,31 @@ export interface Idea {
   visibility: 'private' | 'team' | 'public'
   clearance_level: number
   created_at: string
+}
+
+// ─── Daily brief ─────────────────────────────────────────────────────────────
+export type BriefEventType = 'viewed' | 'item_opened' | 'task_created' | 'dismissed' | 'listened' | 'refreshed'
+export interface BriefEvidence { label: string; ref: string }
+export interface BriefAction { type: string; title: string; priority?: string }
+export interface BriefItem {
+  id: string; kind: string; severity: 'high' | 'medium' | 'low' | 'info'
+  text: string; detail: string; label: string; evidence: BriefEvidence[]; action: BriefAction | null
+}
+export interface BriefNext { id: string; text: string; why: string; signal_ids: string[]; action: BriefAction | null }
+export interface BriefSection { key: 'needs' | 'moving' | 'remembered'; title: string; items: BriefItem[] }
+export interface Brief {
+  id: string; brief_date: string; created_at: string; headline: string; speech: string
+  next_actions: BriefNext[]; sections: BriefSection[]; setup: { id: string; text: string; why: string }[]
+  coverage: { sources: string[]; not_connected: string[]; repos_read?: string[]; repos_unreadable?: string[]; local_repos_enabled?: boolean }
+  generated_by: 'deterministic' | 'llm'; throttled: boolean
+}
+export interface BriefSources { repos: string[]; local_repos_enabled: boolean; env_repos: string[] }
+
+/** The user's own calendar day. The server accepts it within one day of UTC. */
+export function localDateISO(): string {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
 export interface Task {

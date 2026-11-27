@@ -7,6 +7,7 @@ import Markdown from '@/components/ui/Markdown'
 import { API_URL } from '@/lib/config'
 import { getToken } from '@/lib/auth'
 import H3roMark from '@/components/brand/H3roMark'
+import BriefCard from '@/components/brief/BriefCard'
 import H3roJarvisOrb from '@/components/h3ro/H3roJarvisOrb'
 import {
   warmVoices,
@@ -1337,14 +1338,18 @@ export default function H3roVoiceStage() {
 
           <div ref={resultsRef} style={{ flex: 1, overflow: 'auto', padding: '16px 18px' }}>
             {!hasResults && (
-              <div style={{
-                height: '100%', minHeight: 200, display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-                color: 'var(--color-n400)', fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.55, padding: 24,
-              }}>
-                <div style={{ marginBottom: 8, opacity: 0.7 }}><H3roMark size={18} /></div>
-                Answers, web searches, and documents he finds will appear here.
-              </div>
+              <BriefCard
+                fallback={(
+                  <div style={{
+                    height: '100%', minHeight: 200, display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+                    color: 'var(--color-n400)', fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.55, padding: 24,
+                  }}>
+                    <div style={{ marginBottom: 8, opacity: 0.7 }}><H3roMark size={18} /></div>
+                    Answers, web searches, and documents he finds will appear here.
+                  </div>
+                )}
+              />
             )}
 
             {exchanges.map((ex, i) => {
