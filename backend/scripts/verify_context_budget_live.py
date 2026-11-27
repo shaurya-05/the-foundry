@@ -118,7 +118,7 @@ async def main() -> int:
     args = ap.parse_args()
 
     from app.services import (agent_tools, file_access_tool, memory_tool, system_files_tool,  # noqa: F401
-                              watch_tool, web_search_tool)
+                              watch_tool, web_search_tool, brief_tool)
     from app.services import agent_loop as new_loop
     from app.services.model_provider import OpenAICompatibleProvider
 

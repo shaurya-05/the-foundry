@@ -137,6 +137,20 @@ async def _memory_read_execute(args: dict, ctx: ToolContext) -> ToolResult:
     return ToolResult(success=True, content=entries)
 
 
+async def read_memory_entries(workspace_id: str, user_id: str) -> list[dict]:
+    """All of this user's memory entries, oldest first. Empty list when there are none."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        row = await conn.fetchrow(
+            "SELECT content FROM agent_memory WHERE workspace_id=$1 AND user_id=$2",
+            workspace_id, user_id,
+        )
+    if row is None or row["content"] is None:
+        return []
+    raw = row["content"]
+    return raw if isinstance(raw, list) else json.loads(raw)
+
+
 async def _memory_write_execute(args: dict, ctx: ToolContext) -> ToolResult:
     text = (args.get("text") or "").strip()
     source = args.get("source")

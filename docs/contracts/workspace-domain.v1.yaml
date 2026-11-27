@@ -39,6 +39,9 @@ owns_tables:
   - sync_jobs
   - webhook_events
   - revenue
+  - brief_runs
+  - brief_events
+  - brief_sources
 
 invariants:
   - id: WD-1
@@ -60,6 +63,18 @@ invariants:
       Retrieval-facing reads are explicitly bounded. `list_for_context` returns a
       capped, summarised view, never the full entity set — the planner's context
       window is the binding constraint, not the database's willingness to answer.
+  - id: WD-5
+    rule: >
+      A brief does not lie. Every line is a signal computed from the founder's own rows or
+      repositories, with the evidence it came from. A model may choose and phrase the top
+      actions, but anything it writes is validated against the signals it cites: a number, a
+      name or a link that is not in them gets that action dropped, and if none survive the
+      deterministic brief stands. The brief says which one it was (`generated_by`).
+  - id: WD-6
+    rule: >
+      A brief is generated once per user per day and stored; what the user was shown is what is
+      stored. What they did with it (`brief_events`, a closed set enforced by the database) is the
+      only source of the north-star metric, so it is recorded rather than inferred.
 
 operations:
 
@@ -179,7 +194,75 @@ operations:
     errors:
       - workspace_not_found
 
+  daily_brief:
+    summary: >
+      Today's brief for one user: what needs them, what is moving, the top actions, and what the
+      page did and did not read. Generated on first request of the day, then returned unchanged.
+    request:
+      type: object
+      required: [workspace_id, actor_id]
+      properties:
+        workspace_id: { type: string, format: uuid }
+        actor_id: { type: string, format: uuid }
+        refresh: { type: boolean, default: false, description: "Regenerate; throttled to once a minute." }
+        local_date: { type: string, format: date, description: "The caller's calendar day, accepted within one day of UTC." }
+    response:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        brief_date: { type: string, format: date }
+        headline: { type: string }
+        next_actions: { type: array, items: { type: object }, description: "At most three, each citing the signals it came from." }
+        sections: { type: array, items: { type: object }, description: "needs / moving / remembered; every item has evidence." }
+        setup: { type: array, items: { type: object }, description: "Present only when there is too little data to brief." }
+        coverage: { type: object, description: "What was read, and what was NOT (MK-4 applied to the brief)." }
+        generated_by: { type: string, enum: [deterministic, llm] }
+    errors: []
+
+  record_brief_event:
+    summary: What the user did with a brief. A brief that is not the caller's is not found.
+    request:
+      type: object
+      required: [brief_id, event_type]
+      properties:
+        brief_id: { type: string, format: uuid }
+        event_type: { type: string, enum: [viewed, item_opened, task_created, dismissed, listened, refreshed] }
+        item_id: { type: [string, "null"] }
+    response: { type: object, properties: { ok: { type: boolean } } }
+    errors:
+      - brief_not_found
+
+  create_task_from_brief_item:
+    summary: Turn a brief item's suggested action into a real task (source 'brief') and log it.
+    request:
+      type: object
+      required: [brief_id, item_id]
+      properties:
+        brief_id: { type: string, format: uuid }
+        item_id: { type: string }
+    response: { type: object, properties: { id: { type: string }, title: { type: string } } }
+    errors:
+      - brief_not_found
+      - item_has_no_task
+
+  set_brief_sources:
+    summary: Choose which local repository folders the brief reads. Desktop only.
+    request:
+      type: object
+      required: [workspace_id, actor_id, repos]
+      properties:
+        repos: { type: array, items: { type: string }, maxItems: 10 }
+    response: { type: object, properties: { repos: { type: array, items: { type: string } } } }
+    errors:
+      - local_repos_disabled     # hosted deployments never read a server's filesystem
+      - not_a_git_repository
+
 http_surface:
+  - { method: GET,    path: "/api/brief/today",                          requires: authenticated }
+  - { method: POST,   path: "/api/brief/{id}/events",                    requires: authenticated }
+  - { method: POST,   path: "/api/brief/{id}/items/{item_id}/task",      requires: authenticated }
+  - { method: GET,    path: "/api/brief/sources",                        requires: authenticated }
+  - { method: PUT,    path: "/api/brief/sources",                        requires: authenticated }
   - { method: GET,    path: "/api/projects",       requires: authenticated }
   - { method: POST,   path: "/api/projects",       requires: authenticated }
   - { method: PATCH,  path: "/api/projects/{id}",  requires: authenticated }
@@ -196,8 +279,9 @@ depends_on:
     operations: [authorize]
     note: Workspace scoping on every operation (WD-1).
   memory_knowledge:
-    operations: [retrieve]
+    operations: [retrieve, read_memory]
     note: >
+      read_memory is used by the daily brief, through the facade, read-only.
       Project/idea relatedness. One-way — Memory & Knowledge does not call back
       into this service except through list_for_context.
   observability:
@@ -224,3 +308,11 @@ changelog:
       Ratified as the sixth context. Declares the boundary; no code moved in
       Stage 3. `list_for_context` and `record_activity` are the two operations
       that let the existing violations be retired in Stage 4.
+  - version: 1
+    date: 2026-11-27
+    note: >
+      Additive: the daily brief (operations daily_brief, record_brief_event,
+      create_task_from_brief_item, set_brief_sources; tables brief_runs, brief_events,
+      brief_sources; invariants WD-5, WD-6; migration 023). No existing caller is affected.
+      It reads this service's own tables directly and reaches Memory & Knowledge only through
+      its facade, so it adds no cross-service table access.

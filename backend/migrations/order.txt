@@ -61,3 +61,6 @@
 # V-11. Makes memory provenance structural on Postgres. Depends on 015, which
 # creates agent_memory.
 022_memory_provenance.sql
+
+# The daily brief (MVP loop). brief_runs/brief_events reference workspaces and users from 001.
+023_daily_brief.sql

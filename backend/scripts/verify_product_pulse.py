@@ -108,6 +108,21 @@ def seed_sql() -> str:
                  f"VALUES ('m1','FACTUAL',50,0.01,{k * 100},now() - interval '40 days');")
     s.append("INSERT INTO model_usage_log (model,query_type,output_tokens,cost_usd,latency_ms,created_at) "
              "VALUES ('m2','STRATEGIC',50,0.5,5000,now() - interval '40 days');")
+    # The daily brief and its events. u0..u2 and u3 are ordinary accounts, u7 is QA-style.
+    runs = [("b0a", 0, "now()::date", "llm", 1200), ("b0b", 0, "now()::date - 1", "deterministic", 300),
+            ("b1", 1, "now()::date", "deterministic", 300), ("b2", 2, "now()::date", "deterministic", 300),
+            ("b7", 7, "now()::date", "deterministic", 300)]
+    for key, user, day, source, ms in runs:
+        s.append("INSERT INTO brief_runs (id,workspace_id,user_id,brief_date,source,payload,generation_ms) VALUES "
+                 f"('{uid(key)}','{uid('ws', user)}','{uid('u', user)}',{day},'{source}','{{}}'::jsonb,{ms});")
+    events = [("b0a", 0, "viewed", 2), ("b0a", 0, "task_created", 1),     # u0 viewed AND acted
+              ("b0b", 0, "viewed", 30),                                     # u0 yesterday's brief
+              ("b1", 1, "viewed", 3),                                       # u1 viewed only
+              ("b2", 2, "item_opened", 2),                                  # u2 acted WITHOUT viewing: must not count
+              ("b7", 7, "viewed", 3), ("b7", 7, "task_created", 2)]         # u7 (QA-style) viewed and acted
+    for key, user, et, hours in events:
+        s.append("INSERT INTO brief_events (brief_id,workspace_id,user_id,event_type,created_at) VALUES "
+                 f"('{uid(key)}','{uid('ws', user)}','{uid('u', user)}','{et}',now() - interval '{hours} hours');")
     return "\n".join(s)
 
 
@@ -190,6 +205,28 @@ def main() -> int:
         check("flags 30 tasks with none completed", busy_no_progress, True)
         check("does NOT flag 30 tasks when 5 are 'completed'", busy_with_progress, False)
         check("does NOT flag 30 tasks when 5 are legacy 'done'", busy_with_legacy_done, False)
+        # ── the daily brief and the north-star metric ───────────────────────────
+        bf = P["brief"]
+        check("brief is reported as deployed", bf["deployed"], True)
+        check("ALL accounts: briefs / briefed users / viewed 7d / acted 7d",
+              (bf["all"]["generated"], bf["all"]["briefed_users"], bf["all"]["viewed_7d"], bf["all"]["acted_7d"]), (5, 4, 3, 2))
+        check("ORGANIC drops the QA-style account entirely",
+              (bf["organic"]["generated"], bf["organic"]["briefed_users"], bf["organic"]["viewed_7d"], bf["organic"]["acted_7d"]),
+              (4, 3, 2, 1))
+        check("opening an item WITHOUT viewing the brief is not 'acted' (u2)", bf["all"]["acted_7d"], 2)
+        check("generation mix: 1 llm @1200ms, 4 deterministic @300ms", bf["sources"],
+              {"llm": {"n": 1, "avg_ms": 1200}, "deterministic": {"n": 4, "avg_ms": 300}})
+        check("weekly series is non-empty and acted never exceeds viewed",
+              bool(bf["weekly"]) and all(v["acted"] <= v["viewed"] for v in bf["weekly"].values()), True)
+        fl2 = " | ".join(pp.findings(P))
+        check("does NOT say the brief is undeployed or unviewed", ("not deployed" in fl2) or ("No one viewed" in fl2), False)
+        # A database that predates migration 023, which is production today, must be reported, not errored.
+        psql("DROP TABLE brief_events, brief_runs, brief_sources CASCADE")
+        P2, errors2 = pp.collect(pp.Db(C, U, DB))
+        check("a database without the brief tables is 'not deployed', with no query errors", (P2["brief"], errors2),
+              ({"deployed": False}, []))
+        check("and the finding says so", "not deployed to this database" in " | ".join(pp.findings(P2)), True)
+        check("the report still renders without the brief tables", "not deployed to this database" in pp.render(P2, errors2), True)
     finally:
         subprocess.run(["docker", "rm", "-f", C], capture_output=True)
     print()

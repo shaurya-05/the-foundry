@@ -122,6 +122,26 @@ def _recover_garbled_tool_call(text: str) -> Optional[list[dict[str, Any]]]:
                 return None
     return None
 
+_FOCUS_RE = re.compile(
+    r"\b(what\s+should\s+i\s+(focus|work\s+on|concentrate|prioriti[sz]e|tackle)\b"
+    r"|what\s+should\s+i\s+do\s+(today|this\s+week|next|first|now)\b"
+    r"|what\s+(do\s+i\s+)?need\s+to\s+(focus|do|look)\b|what\s+needs\s+(me|my\s+attention)\b"
+    r"|where\s+(should|do)\s+i\s+(start|begin)\b|what('?s|\s+is)\s+(on\s+fire|at\s+risk|urgent|slipping|overdue)\b"
+    r"|what(\s+has|'?s)?\s+changed\s+(this\s+week|since|overnight|lately|today)\b|what\s+am\s+i\s+missing\b"
+    r"|(my|today'?s?)\s+(daily\s+|morning\s+|weekly\s+)?(brief|briefing)\b|(daily|morning|weekly)\s+(brief|briefing)\b"
+    r"|brief\s+me\b|catch\s+me\s+up\b"
+    r"|(my|top)\s+priorit(y|ies)\b|how\s+are\s+my\s+(ventures|projects)\s+doing\b)",
+    re.I,
+)
+
+
+def looks_like_focus_goal(goal: str) -> bool:
+    """Is the founder asking what to focus on, what changed, or what is at risk? Deliberately a plain
+    pattern, not a classifier: it must be predictable, and a miss only costs the planner's own judgement
+    (the tool is still registered and described to it)."""
+    return bool(goal and _FOCUS_RE.search(goal))
+
+
 MAX_ITERATIONS = 8
 MAX_REFLECT_RETRIES = 2
 # FACTUAL's qwen2.5:7b-instruct, not STRATEGIC's 14b -- H3RO's primary
@@ -174,6 +194,7 @@ You have:
 - Local files (list_files / read_file) when the founder granted browser-scoped access, or (system_file_list / system_file_read) when they granted full system access — pull by context; do not ask them to re-upload. Only one of these pairs will actually work depending on which the founder granted; if a call errors, don't retry the same path with small variations, just say what's missing.
 - Live internet search (web_search) — use it whenever you need current or external information, like a normal AI assistant.
 - Background watches (create_watch / list_watches / cancel_watch) — when the founder asks you to “watch for” or “keep an eye on” a topic, create a watch. Findings surface later as quiet notices, never spoken interruptions.
+- Daily brief (daily_brief) — what needs the founder today, what is moving, and the top things to do next, built from their real tasks, repos, memory and watches. When they ask what to focus on, what changed, or what is at risk, call it FIRST (not web_search), then answer from it, say what it was based on, and never add a fact it does not contain.
 - Desktop system actions (system_action) — only when registered: open_app (notepad|calculator|explorer|browser), lock_screen, or open_url. Every call pauses for an Allow click. Never invent apps or paths outside that allowlist.
 
 Rules:
@@ -305,6 +326,25 @@ async def run_agent_loop(
     if memory_tool is not None:
         tools_used.append("memory_read")
         observations_by_tool["memory_read"] = memory_entries
+
+    # "What should I focus on?" gets the daily brief deterministically, exactly like memory above. Measured
+    # on the local 7B planner (scripts/verify_brief_agent_live.py): merely told to call daily_brief first,
+    # it did so in 3 of 6 trials, and every one of the 3 that skipped it answered from memory alone with
+    # no fact from the founder's actual work. A guarantee that holds half the time is not one.
+    brief_spec = TOOL_REGISTRY.get("daily_brief")
+    if brief_spec is not None and brief_spec.execute is not None and looks_like_focus_goal(goal):
+        yield {"type": "agent_tool_call", "iteration": 0, "tool": "daily_brief", "args": {}}
+        b_result = await brief_spec.execute({}, ctx)
+        b_obs = b_result.content if b_result.success else {"error": b_result.error}
+        yield {"type": "agent_observation", "iteration": 0, "tool": "daily_brief", "result": b_obs}
+        tools_used.append("daily_brief")
+        observations_by_tool["daily_brief"] = b_obs
+        messages.append({
+            "role": "user",
+            "content": f"[daily_brief result, consulted before you started]: "
+                       f"{json.dumps(b_obs)[:3500 if window > 8192 else 1500]}",
+        })
+        fresh_count += 1
 
     if looks_like_build_goal(goal) and not user_wants_fresh_build(goal):
         candidates = find_existing_candidates(

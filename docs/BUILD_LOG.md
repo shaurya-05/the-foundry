@@ -1514,3 +1514,76 @@ Measured: a digest fact recalled 7/8 inside the window and 0/8 past it.
   branch's atomic append is a stopgap for Stage 5, not a substitute.
 - Not measured: latency through the voice path, and whether trimming perturbs Ollama's
   prompt-prefix cache between iterations.
+
+## 2026-11-27 — The MVP: a daily brief that cannot lie, and the loop that measures it
+
+Branch `mvp/daily-brief` (on top of `perf/context-budget`). Not merged, not deployed.
+
+The product's headline promise ("one agent that reads your whole portfolio") had never run on real
+data. This builds the smallest thing that makes it true and measurable: each morning H3RO shows one
+page, built only from the founder's own tasks, repositories, memory and watches, where every line
+opens to the evidence it came from, plus the three things to do next, with one-tap "add as task".
+
+### What exists
+
+- `brief_signals` (pure rules over rows), `brief_git` (reads local repos: no account, no OAuth, no
+  network), `brief_compose` (deterministic ranking plus an optional model pass behind a hard
+  validator), `brief_service` (once per user per day, stored), `routers/brief`, and the
+  `daily_brief` agent tool. All inside Workspace Domain; memory is reached through the Memory &
+  Knowledge facade (`read_memory_entries`, additive); no new cross-service table access.
+- Migration 023: `brief_runs`, `brief_events` (a closed event set enforced by the database),
+  `brief_sources`. Mirrored in the SQLite schema. All three are in the workspace purge.
+- Frontend: `BriefCard` in the dashboard's results pane, in place of "answers will appear here".
+  Falls back to the old placeholder against a backend without the route.
+- The calibrated product pulse now computes the north-star metric (weekly briefed operators who act)
+  from `brief_events`, and reports a database without the tables as "not deployed", not as an error.
+
+### The brief's two promises, and how each is enforced
+
+- *It does not lie.* Every line is a signal built from real rows. A model may only rephrase the top
+  actions, and anything it writes is validated against the signals it cites: a number, a name or a
+  link that is not in them gets that action dropped.
+- *It does not fail.* The deterministic brief is complete without a model; any provider failure,
+  timeout, malformed or dishonest reply falls back to it, and the page says which one it was.
+
+### Measured, and what the measurement changed
+
+| Question | Result | Decision |
+|---|---|---|
+| Is the model pass safe? (qwen2.5 7B, 10 runs; 14B, 8 runs) | validator accepted 10/10 and 8/8, nothing invented | safe |
+| Is it better than the rules? | actions 93% / 95% specific; headline specific in 0/10 and 2/8 | headline is never taken from the model |
+| Should it be on by default? | not better, 2-4 s slower | **off by default** (`BRIEF_USE_LLM=1` opts in); the opt-in mode backfills so it never shows fewer actions than the rules |
+| Does H3RO answer "what should I focus on?" from real work? | answers containing a fact found only in the brief: 0/6 without the tool; 3/6 with it merely described; **6/6** once the loop calls it deterministically | `looks_like_focus_goal` triggers it, like memory |
+| Generation time (rule-based, real repo included) | 375 ms | fast enough to compute on open |
+
+### Found by using it, not by testing it
+
+- A new user's first screen was a forced "Connect GitHub" step for a connector that has never worked
+  (no OAuth credentials, no connection ever made). Deleted the redirect (`middleware.ts`); the
+  connect page still exists for OAuth callbacks and Settings.
+- Adding a repo did not change the brief, because the one-minute refresh throttle swallowed it. A
+  change to the sources now defeats the throttle, once.
+- Both bugs, and the model-writes-the-headline idea, were invisible to unit tests and obvious in a
+  browser and in a measurement. The first "grounded" metric also could not tell the two arms apart
+  (its fact list overlapped memory), and was rebuilt before anything was claimed from it.
+- The pulse looked for task status `done`; the product writes `completed`. Fixed, and calibrated.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (152, including 96 for the brief) | pass |
+| contracts, imports, boundaries, migrations gates | clean, 0 new violations |
+| brief on Postgres built from the migration chain (typed params, upsert, purge) | pass |
+| pulse calibration against a known answer (now includes the north-star metric) | pass |
+| frontend lint and production build | pass |
+| deploy rehearsal on a snapshot copy of production's real data: pending migrations 019-023 apply in order, no row lost, schema reaches parity, brief runs on a real workspace | pass |
+
+### Stated plainly, not done
+
+- Production still runs the September build. The rehearsal shows the migrations apply and the new
+  code runs on real data; the deploy itself needs a decision and an approval.
+- No GitHub or Notion connector (needs an OAuth app). The local-repo source is desktop-only by design.
+- No scheduled or pushed delivery: the brief is computed when opened. A morning notification is next.
+- The model pass is measured on one demo workspace and two model sizes; the default is a judgement.
+- The deploy rehearsal ran the service layer on the migrated copy; it did not boot the new container.

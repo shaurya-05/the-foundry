@@ -105,7 +105,7 @@ def cmd_window(a) -> int:
 # ── overhead ─────────────────────────────────────────────────────────────────
 def cmd_overhead(a) -> int:
     from app.services import (agent_tools, file_access_tool, memory_tool, system_files_tool,  # noqa: F401
-                              watch_tool, web_search_tool)
+                              watch_tool, web_search_tool, brief_tool)
     from app.services.agent_loop import AGENT_SYSTEM_PROMPT
     tools = agent_tools.tool_definitions_for_planner()
     bare = _chat(a.model, [{"role": "user", "content": "hi"}], max_tokens=1)["usage"]["prompt_tokens"]
@@ -123,7 +123,7 @@ def cmd_overhead(a) -> int:
 # ── calibrate ────────────────────────────────────────────────────────────────
 def _corpus() -> dict[str, str]:
     from app.services import (agent_tools, file_access_tool, memory_tool, system_files_tool,  # noqa: F401
-                              watch_tool, web_search_tool)
+                              watch_tool, web_search_tool, brief_tool)
     from app.services.agent_loop import AGENT_SYSTEM_PROMPT
     rng = random.Random(3)
     c: dict[str, str] = {"system_prompt": AGENT_SYSTEM_PROMPT,

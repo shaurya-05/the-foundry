@@ -178,6 +178,34 @@ def collect(db: Db) -> tuple[dict, list[str]]:
         mrr_cents += (w - yw) * pm + yw * (py / 12.0)
     P["revenue"] = {"by_plan": by_plan, "paying": paying_all, "mrr_usd": round(mrr_cents / 100.0, 2)}
 
+    # The daily brief and the north-star metric. A database that predates migration 023 does not have
+    # the tables; that is a fact to report ("not deployed"), not a query failure to hide in `errors`.
+    deployed = safe("brief.deployed", lambda: db.one("SELECT to_regclass('public.brief_runs') IS NOT NULL")[0] == "t", False)
+    P["brief"] = {"deployed": bool(deployed)}
+    if deployed:
+        for name, organic in (("all", False), ("organic", True)):
+            cte = scope_cte(organic)
+            runs = safe(f"brief.{name}.runs", lambda: db.one(
+                f"WITH {cte} SELECT count(*), count(DISTINCT r.user_id) FROM brief_runs r JOIN scope s ON s.id=r.user_id"), [])
+            wk = safe(f"brief.{name}.week", lambda: db.one(
+                f"WITH {cte}, w AS (SELECT e.user_id, bool_or(e.event_type='viewed') v, "
+                "bool_or(e.event_type IN ('task_created','item_opened')) a FROM brief_events e "
+                "JOIN scope s ON s.id=e.user_id WHERE e.created_at > now() - interval '7 days' GROUP BY e.user_id) "
+                "SELECT count(*) FILTER (WHERE v), count(*) FILTER (WHERE v AND a) FROM w"), [])
+            P["brief"][name] = {"generated": num(runs[0]) if runs else None, "briefed_users": num(runs[1]) if runs else None,
+                                "viewed_7d": num(wk[0]) if wk else None, "acted_7d": num(wk[1]) if wk else None}
+        P["brief"]["weekly"] = safe("brief.weekly", lambda: {
+            r[0]: {"viewed": num(r[1]), "acted": num(r[2])} for r in db.rows(
+                f"WITH {scope_cte(False)}, w AS (SELECT date_trunc('week', e.created_at)::date wk, e.user_id, "
+                "bool_or(e.event_type='viewed') v, bool_or(e.event_type IN ('task_created','item_opened')) a "
+                "FROM brief_events e JOIN scope s ON s.id=e.user_id GROUP BY 1, 2) "
+                "SELECT wk, count(*) FILTER (WHERE v), count(*) FILTER (WHERE v AND a) FROM w GROUP BY wk "
+                "ORDER BY wk DESC LIMIT 8")}, {})
+        P["brief"]["sources"] = safe("brief.sources", lambda: {
+            r[0]: {"n": num(r[1]), "avg_ms": num(r[2])} for r in db.rows(
+                f"WITH {scope_cte(False)} SELECT r.source, count(*), coalesce(round(avg(r.generation_ms)),0) "
+                "FROM brief_runs r JOIN scope s ON s.id=r.user_id GROUP BY 1")}, {})
+
     models = safe("models", lambda: db.rows(
         "SELECT coalesce(query_type,'?'), model, count(*), round(percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms)), "
         "round(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)), round(avg(output_tokens)), "
@@ -234,6 +262,14 @@ def findings(P: dict) -> list[str]:
     gap = P["model_log"]["days_behind_chat"]
     if gap is not None and gap > 7:
         f.append(f"model_usage_log is {gap} days behind chat activity: cost and latency of the main path are unobserved.")
+    b = P.get("brief") or {}
+    if not b.get("deployed"):
+        f.append("The daily brief is not deployed to this database (migration 023 is missing): "
+                 "the north-star metric cannot be computed here yet.")
+    elif b["all"]["generated"] == 0:
+        f.append("The daily brief is deployed but no one has been briefed yet.")
+    elif b["all"]["viewed_7d"] == 0:
+        f.append("No one viewed a brief in the last 7 days.")
     return f
 
 
@@ -268,6 +304,17 @@ def render(P: dict, errors: list[str]) -> str:
     out.append(f"  {'tier':<10}{'model':<28}{'n':>5}{'p50 ms':>8}{'p95 ms':>8}{'out tok':>8}{'cost $':>9}")
     for m in P["model_calls"]:
         out.append(f"  {m['tier']:<10}{m['model']:<28}{m['n']:>5}{m['p50_ms']:>8}{m['p95_ms']:>8}{m['avg_out_tokens']:>8}{m['cost_usd']:>9}")
+    b = P["brief"]
+    out += ["", "DAILY BRIEF (north star: weekly briefed operators who act on it)"]
+    if not b["deployed"]:
+        out.append("  not deployed to this database")
+    else:
+        for name, label in (("all", "all accounts"), ("organic", "excl. test-like")):
+            s = b[name]
+            out.append(f"  {label:<16} briefs={s['generated']}  briefed users={s['briefed_users']}  "
+                       f"viewed (7d)={s['viewed_7d']}  ACTED (7d)={s['acted_7d']}")
+        out.append("  by week (viewed/acted): " + (", ".join(f"{k}={v['viewed']}/{v['acted']}" for k, v in b["weekly"].items()) or "none"))
+        out.append("  generation: " + (", ".join(f"{k} n={v['n']} avg {v['avg_ms']}ms" for k, v in b["sources"].items()) or "none"))
     fs = findings(P)
     out += ["", "FINDINGS" + ("" if fs else ": none")] + [f"  - {x}" for x in fs]
     if errors:
