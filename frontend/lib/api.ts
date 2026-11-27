@@ -241,7 +241,7 @@ export interface Idea {
 
 // ─── Daily brief ─────────────────────────────────────────────────────────────
 export type BriefEventType = 'viewed' | 'item_opened' | 'task_created' | 'dismissed' | 'listened' | 'refreshed'
-export interface BriefEvidence { label: string; ref: string }
+export interface BriefEvidence { label: string; ref: string; title?: string; detail?: string }
 export interface BriefAction { type: string; title: string; priority?: string }
 export interface BriefItem {
   id: string; kind: string; severity: 'high' | 'medium' | 'low' | 'info'

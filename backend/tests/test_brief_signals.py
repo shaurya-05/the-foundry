@@ -187,5 +187,48 @@ class TestSignalContract(unittest.TestCase):
             self.assertIn(s.severity, ("high", "medium", "low", "info"))
 
 
+class TestReceiptsSayWhatTheyAre(unittest.TestCase):
+    """The pitch is 'every line opens to its receipt'. A receipt that reads `task: 59f4a9fa` proves
+    nothing to a person, so every evidence item from the workspace rules must carry a human title
+    and the facts, and the stable id must stay in `ref` (the grounding validator reads it)."""
+
+    def _all_evidence(self):
+        projects = {"p1": "Hearth"}
+        tasks = [task(1, due="2026-11-20", project="p1", title="Ship the page"),
+                 task(2, status="blocked", project="p1", title="Go live"),
+                 task(3, updated=30, project="p1", title="Old thing")]
+        sigs = bs.signals_from_tasks(tasks, projects, NOW)
+        sigs += bs.signals_from_projects([{"id": "p9", "title": "Investor update", "status": "active"}], [])
+        sigs += bs.signals_from_watches([{"id": "w1", "query": "competitor pricing", "pending_notice": "FreshBooks added a plan at $19"}])
+        sigs += bs.signals_from_memory([{"text": "Prefers Friday deploys", "source": "user_stated", "created_at": days_ago(2)}], NOW)
+        return sigs
+
+    def test_every_workspace_receipt_has_a_title_and_facts(self):
+        sigs = self._all_evidence()
+        self.assertGreaterEqual(len(sigs), 5)
+        for s in sigs:
+            if s.kind in ("progress", "no_progress", "activity_gap"):
+                continue                       # aggregate counts: the ref is the fact
+            for e in s.evidence:
+                self.assertTrue(e.get("title"), f"{s.kind}: receipt has no title: {e}")
+                self.assertTrue(e.get("detail"), f"{s.kind}: receipt has no facts: {e}")
+                self.assertTrue(e.get("ref"), f"{s.kind}: receipt lost its stable id")
+
+    def test_the_overdue_receipt_names_the_task_the_date_and_the_project(self):
+        s = next(x for x in self._all_evidence() if x.kind == "task_overdue")
+        e = s.evidence[0]
+        self.assertEqual(e["title"], "Ship the page")
+        self.assertIn("2026-11-20", e["detail"])
+        self.assertIn("Hearth", e["detail"])
+        self.assertEqual(e["ref"], "t1")
+
+    def test_receipt_text_cannot_widen_what_a_model_may_cite(self):
+        """The validator grounds numbers in ref/label only. The display text must not leak into it."""
+        s = bs.Signal(id="x:1", kind="task_overdue", score=70, severity="high", title="Overdue: a task",
+                      evidence=[bs.ev("task", "t1", "A task", "a figure only the display text holds: 777")])
+        self.assertNotIn("777", s.numbers())
+        self.assertIn("777", s.evidence[0]["detail"])
+
+
 if __name__ == "__main__":
     unittest.main()

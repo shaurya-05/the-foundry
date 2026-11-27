@@ -1587,3 +1587,55 @@ opens to the evidence it came from, plus the three things to do next, with one-t
 - No scheduled or pushed delivery: the brief is computed when opened. A morning notification is next.
 - The model pass is measured on one demo workspace and two model sizes; the default is a judgement.
 - The deploy rehearsal ran the service layer on the migrated copy; it did not boot the new container.
+
+## 2026-11-27 - Presentation-ready: a launcher that says GO or NO-GO, and what rehearsing it found
+
+Branch `mvp/daily-brief`. Not merged, not deployed. The goal was a demo that cannot fail on stage, so
+the work was to run the whole demo flow in a real browser at 1920x1080 and fix what a person would see.
+
+### What exists
+
+- `scripts/demo/start-demo.ps1`: one command. Stops old demo servers, makes a fresh SQLite database, seeds
+  the fictional operator, builds and serves the production frontend, loads the planner model into the GPU
+  and holds it for 4 hours, then checks the brief (generated, every "needs you" line has evidence, coverage
+  footer present), the dashboard route and GPU residency, and prints GO or NO-GO. About 10 s warm, about 45 s
+  with a rebuild. Ports 8010/3015: 8000/3000 belong to production's Docker on this machine.
+
+### Found by rehearsing, not by testing
+
+| Finding | Fix |
+|---|---|
+| A "please verify your email" banner on the demo account, which can never receive email | seeder marks the local fictional account verified (it already refuses non-local backends) |
+| A file-permissions form sat above the brief for every new user, twice triggered on load | the panel opens only on demand (File access chip, or tapping the orb); the brief is the first screen |
+| The "receipt" under each line read `project: 59f4a9fa...`, a raw ID | evidence now carries a human `title` and `detail` (task name, due date, priority, project; watch finding; memory text; commit subjects). Display-only: the grounding validator still reads `ref`/`label`, so it cannot widen what a model may cite. 3 new tests |
+| The agent's tool step dumped the whole brief as JSON into the results pane | a compact "BRIEF: Read your daily brief" card |
+| The agent added reasons nothing supported ("critical for your seed round"): 7 of 10 answers | one instruction where the brief is read: restate items and their stated reasons, add none. 7/10 -> 0/10; control arm unchanged (6/10); grounded 0/10 -> 10/10 |
+| PowerShell 5.1 resolves `localhost` to IPv6 first and waits 2 s per call; the launcher's own probe timed out against a healthy server | script probes use 127.0.0.1 |
+| Native stderr under `$ErrorActionPreference='Stop'` made a successful `npm run build` fatal | build runs through `cmd` to a log file and is judged by exit code |
+
+### Measured, and what invalidated two measurements
+
+- The editorialising metric is marker-based (critical, will help, because, ensure...). Its detector is
+  calibrated against known sentences before any number is trusted. n = 10 per arm, one 7B model, one question.
+- Two baseline runs were discarded: a manual chat in the browser had saved a conversation digest into
+  memory, so the "without the brief" arm quoted the brief. Re-seeded to clean state and re-measured. The
+  consequence is operational: re-run the launcher before every presentation.
+- The first grounding fact list was tuned to a different workspace and scored 0/8 for the arm that works;
+  rebuilt around facts present only in the brief's sources.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (full discovery) | 162 pass |
+| 4 CI gates | clean |
+| frontend production build, lint on changed files | pass (pre-existing warnings in untouched files) |
+| full demo flow in headless Chrome: brief, receipt, Add as task (task row with source 'brief' plus viewed/item_opened/task_created events confirmed in the database), agent answer, Clear returns the brief | pass |
+
+### Stated plainly, not done
+
+- Still not deployed; still no connector; the model result is n=10 on one workspace.
+- The desktop (Electron) build was not rebuilt or run this session; the demo runs the web frontend locally.
+- Live mode (always-listening) defaults to on and asks for the mic; the presenter checklist handles it, the
+  default is unchanged.
+

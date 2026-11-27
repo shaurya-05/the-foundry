@@ -103,7 +103,7 @@ def repo_signals(path: str, now: datetime) -> list[Signal]:
         out.append(Signal(
             id=f"repo_momentum:{name}", kind="repo_momentum", score=28, severity="info", label=name,
             title=f"{name}: {plural(week, 'commit')} to {branch} this week ({prior} the week before)",
-            evidence=[{"label": "commit", "ref": h} for h, _ in subjects[:3]],
+            evidence=[{"label": "commit", "ref": h, "title": s} for h, s in subjects[:3]],
             detail="; ".join(s for _, s in subjects[:3])))
 
     refs = _git(path, "for-each-ref", "--format=%(refname:short)%09%(committerdate:iso-strict)", "refs/heads") or ""
@@ -125,7 +125,8 @@ def repo_signals(path: str, now: datetime) -> list[Signal]:
             id=f"repo_unmerged:{name}", kind="repo_unmerged", score=score, severity=severity_for(score), label=name,
             title=f"{name}: {plural(k, 'branch', 'branches')} not merged into {branch} "
                   f"(oldest idle {plural(oldest_idle, 'day')}: {oldest_name})",
-            evidence=[{"label": "branch", "ref": b} for b, _, _ in unmerged[:3]],
+            evidence=[{"label": "branch", "ref": b, "title": b, "detail": f"{a} ahead of {branch} · idle {plural(d, 'day')}"}
+                      for b, a, d in unmerged[:3]],
             action={"type": "create_task", "priority": "medium",
                     "title": f"Merge or close {plural(k, 'unmerged branch', 'unmerged branches')} in {name}"},
             next_text=f"Merge or close {plural(k, 'branch', 'branches')} in {name}",

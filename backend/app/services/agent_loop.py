@@ -342,7 +342,11 @@ async def run_agent_loop(
         messages.append({
             "role": "user",
             "content": f"[daily_brief result, consulted before you started]: "
-                       f"{json.dumps(b_obs)[:3500 if window > 8192 else 1500]}",
+                       f"{json.dumps(b_obs)[:3500 if window > 8192 else 1500]}\n\n"
+                       "Answer from these items only. For each one, state it and its stated reason (the 'why') "
+                       "in the brief's own words. Do not add reasons, consequences, urgency or advice of your "
+                       "own, and do not link an item to anything else (a funding round, a launch, a strategy) "
+                       "unless the brief itself does. Be brief.",
         })
         fresh_count += 1
 

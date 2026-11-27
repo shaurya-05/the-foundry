@@ -96,6 +96,25 @@ class Signal:
                 "action": self.action}
 
 
+def ev(label: str, ref: Any, title: str = "", detail: str = "") -> dict:
+    """One piece of evidence. `ref` is the stable id; `title`/`detail` are what a person reads.
+
+    A receipt that says 'project: 59f4a9fa' proves nothing to a human; one that says the task's title,
+    its due date and its project does. The extra keys are display-only: the grounding validator
+    checks `ref`/`label`, so this can only make the page clearer, never let a model say more.
+    """
+    d = {"label": label, "ref": str(ref)}
+    if title:
+        d["title"] = title
+    if detail:
+        d["detail"] = detail
+    return d
+
+
+def _in(name: str) -> str:
+    return f" · {name}" if name else ""
+
+
 def severity_for(score: float) -> str:
     return "high" if score >= 75 else "medium" if score >= 50 else "low" if score >= 33 else "info"
 
@@ -124,7 +143,9 @@ def signals_from_tasks(tasks: Iterable[dict], projects: dict[str, str], now: dat
         out.append(Signal(
             id=f"task_overdue:{t['id']}", kind="task_overdue", score=score, severity="high",
             title=f'Overdue: "{t["title"]}" was due {t["due"].isoformat()} ({plural(days, "day")} ago)',
-            label=projects.get(t["project_id"] or "", ""), evidence=[{"label": "task", "ref": t["id"]}],
+            label=projects.get(t["project_id"] or "", ""),
+            evidence=[ev("task", t["id"], t["title"], f'due {t["due"].isoformat()} · {t["status"]} · {t["priority"]} priority'
+                                                  + _in(projects.get(t["project_id"] or "", "")))],
             next_text=f'Finish or re-date "{t["title"]}"',
             next_why=f"{plural(days, 'day')} overdue"))
 
@@ -134,7 +155,9 @@ def signals_from_tasks(tasks: Iterable[dict], projects: dict[str, str], now: dat
         out.append(Signal(
             id=f"task_blocked:{t['id']}", kind="task_blocked", score=65, severity="medium",
             title=f'Blocked for {plural(days, "day")}: "{t["title"]}"',
-            label=projects.get(t["project_id"] or "", ""), evidence=[{"label": "task", "ref": t["id"]}],
+            label=projects.get(t["project_id"] or "", ""),
+            evidence=[ev("task", t["id"], t["title"], f'blocked · last updated {(t["updated"] or now).date().isoformat()} · '
+                                                  f'{t["priority"]} priority' + _in(projects.get(t["project_id"] or "", "")))],
             next_text=f'Unblock "{t["title"]}"', next_why=f"Blocked for {plural(days, 'day')}"))
 
     # Idle tasks are grouped per project: 184 individual lines would bury everything else.
@@ -157,7 +180,9 @@ def signals_from_tasks(tasks: Iterable[dict], projects: dict[str, str], now: dat
             id=f"task_stale:{pid or 'none'}", kind="task_stale", score=score,
             severity="medium" if n >= 10 else "low",
             title=f"{plural(n, 'task')} {where} {verb} moved in {STALE_DAYS}+ days (oldest: {plural(oldest, 'day')})",
-            label=name, evidence=[{"label": "task", "ref": t["id"]} for t in ts[:3]],
+            label=name,
+            evidence=[ev("task", t["id"], t["title"], f'last moved {t["updated"].date().isoformat()} · {t["status"]}' + _in(name))
+                      for t in sorted(ts, key=lambda x: x["updated"])[:3]],
             action={"type": "create_task", "priority": "medium",
                     "title": f"Triage the {plural(n, 'idle task')} {where}: close, defer or schedule each"},
             next_text=f"Triage the {plural(n, 'idle task')} {where}",
@@ -191,7 +216,7 @@ def signals_from_projects(projects: Iterable[dict], tasks: Iterable[dict]) -> li
         out.append(Signal(
             id=f"project_empty:{p['id']}", kind="project_empty", score=35, severity="low",
             title=f'"{title}" is active but has no tasks', label=title,
-            evidence=[{"label": "project", "ref": str(p["id"])}],
+            evidence=[ev("project", p["id"], title, "active · 0 tasks")],
             action={"type": "create_task", "priority": "medium", "title": f'Break "{title}" into its first three tasks'},
             next_text=f'Break "{title}" into its first three tasks', next_why="Active project with no tasks"))
     return out[:3]
@@ -206,7 +231,7 @@ def signals_from_watches(watches: Iterable[dict]) -> list[Signal]:
         q = (w.get("query") or "").strip()
         out.append(Signal(
             id=f"watch_notice:{w['id']}", kind="watch_notice", score=75, severity="high",
-            title=f'Watch "{q}": {notice[:160]}', evidence=[{"label": "watch", "ref": str(w["id"])}],
+            title=f'Watch "{q}": {notice[:160]}', evidence=[ev("watch", w["id"], f'Watch: {q}', notice[:300])],
             next_text=f'Read the new finding on "{q}"', next_why="A watch you set found something new"))
     return out[:3]
 
@@ -242,7 +267,7 @@ def signals_from_memory(entries: Iterable[dict], now: datetime, limit: int = 3) 
         out.append(Signal(
             id="memory:" + hashlib.sha1(text.encode()).hexdigest()[:10], kind="memory", score=20, severity="info",
             title=f'Remembered ({label.get(e.get("source"), "note")}, {ago(days)}): "{text[:140]}"',
-            evidence=[{"label": "memory", "ref": str(e.get("source", "note"))}]))
+            evidence=[ev("memory", e.get("source", "note"), "Saved memory", f'{text[:200]} · saved {dt.date().isoformat()}')]))
     return out
 
 

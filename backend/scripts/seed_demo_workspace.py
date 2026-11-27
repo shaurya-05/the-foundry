@@ -141,6 +141,10 @@ def main() -> int:
     try:
         row = db.execute("SELECT id, workspace_id FROM users WHERE email=?", (EMAIL,)).fetchone()
         user, ws = row
+        # A local demo account can never receive a verification email; the "please verify" banner on
+        # stage would tell the audience the product is half-built. Local, fictional, and this script
+        # refuses any non-local backend above.
+        db.execute("UPDATE users SET email_verified=1 WHERE id=?", (user,))
         counts = seed(db, ws, user)
     finally:
         db.close()

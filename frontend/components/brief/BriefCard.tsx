@@ -262,13 +262,28 @@ function Row({ item, open, onToggle, added, busy, onAdd }: {
         <div style={{ margin: '0 0 10px 18px', fontSize: 12, ...muted }}>
           {item.detail && <div style={{ marginBottom: 4 }}>{item.detail}</div>}
           <div>Where this comes from:</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
             {item.evidence.length === 0 && <span>the rows in your workspace</span>}
-            {item.evidence.map((e, i) => (
-              <span key={i} style={{ padding: '2px 8px', borderRadius: 6, background: 'var(--color-n200)', fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>
-                {e.label}: {e.ref.length > 14 && /^[0-9a-f-]{20,}$/i.test(e.ref) ? e.ref.slice(0, 8) + '…' : e.ref}
-              </span>
-            ))}
+            {item.evidence.map((e, i) => {
+              const short = e.ref.length > 14 && /^[0-9a-f-]{20,}$/i.test(e.ref) ? e.ref.slice(0, 8) + '…' : e.ref
+              // A receipt says WHAT it is. Evidence without a title (older stored briefs) keeps the compact chip.
+              if (!e.title) {
+                return (
+                  <span key={i} style={{ alignSelf: 'flex-start', padding: '2px 8px', borderRadius: 6, background: 'var(--color-n200)', fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>
+                    {e.label}: {short}
+                  </span>
+                )
+              }
+              return (
+                <div key={i} style={{ padding: '6px 10px', borderRadius: 8, background: 'var(--color-n200)', borderLeft: '2px solid var(--color-arc-cyan-deep)' }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-ink)' }}>{e.title}</div>
+                  {e.detail && <div style={{ fontSize: 11.5, marginTop: 1 }}>{e.detail}</div>}
+                  <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 10.5, marginTop: 3, opacity: 0.7 }}>
+                    {e.label} · {short}
+                  </div>
+                </div>
+              )
+            })}
           </div>
           {item.action && (
             <div style={{ marginTop: 9 }}>
