@@ -93,7 +93,7 @@ def seed_sql() -> str:
                  f"('{uid('ws', user)}','{uid('u', user)}','[{entries}]'::jsonb);")
     for j in range(6):                          # tasks: 5 todo, 1 done
         s.append(f"INSERT INTO tasks (workspace_id,user_id,title,status) VALUES "
-                 f"('{uid('ws', 0)}','{uid('u', 0)}','t{j}','{'done' if j == 5 else 'todo'}');")
+                 f"('{uid('ws', 0)}','{uid('u', 0)}','t{j}','{'completed' if j == 5 else 'todo'}');")
     s.append("INSERT INTO plans (id,name,price_monthly,price_yearly,limits) VALUES "
              "('spark','Spark',0,0,'{}'),('pro','Pro',1600,14400,'{}') ON CONFLICT (id) DO NOTHING;")
     for i, (plan, stripe) in enumerate([("spark", None), ("spark", None), ("spark", None),
@@ -152,7 +152,8 @@ def main() -> int:
         check("active users in last 8 weeks (only u3)", sum(P["active_users_last_8_weeks"].values()), 1)
         check("memory users / max / avg", (a["users_with_memory"], a["memory_max_entries"], a["memory_avg_entries"]),
               (2, 7, 5))
-        check("tasks by status", P["tasks_by_status"], {"todo": 5, "done": 1})
+        check("tasks by status (the product's done-state is 'completed')", P["tasks_by_status"],
+              {"todo": 5, "completed": 1})
         check("connected workspaces", a["connected"], 0)
         check("paying counts the Stripe-backed pro only", a["paying"], 1)
         check("MRR is $16.00 (the comp pro row and the seed's spark add nothing)", P["revenue"]["mrr_usd"], 16.0)
@@ -179,6 +180,16 @@ def main() -> int:
         check("does NOT flag recent prompts as stale", "No user prompt in" in fl, False)
         check("does NOT flag single-user at exactly 50%", "single-user usage" in fl, False)
         check("does NOT flag tasks at 6 total", "task board is not being used" in fl, False)
+        # The finding's logic, on the product's real vocabulary (this exact mistake shipped once:
+        # the check looked for 'done' while the product writes 'completed').
+        busy_no_progress = "task board is not being used" in " | ".join(pp.findings(dict(P, tasks_by_status={"todo": 30})))
+        busy_with_progress = "task board is not being used" in " | ".join(
+            pp.findings(dict(P, tasks_by_status={"todo": 30, "completed": 5})))
+        busy_with_legacy_done = "task board is not being used" in " | ".join(
+            pp.findings(dict(P, tasks_by_status={"todo": 30, "done": 5})))
+        check("flags 30 tasks with none completed", busy_no_progress, True)
+        check("does NOT flag 30 tasks when 5 are 'completed'", busy_with_progress, False)
+        check("does NOT flag 30 tasks when 5 are legacy 'done'", busy_with_legacy_done, False)
     finally:
         subprocess.run(["docker", "rm", "-f", C], capture_output=True)
     print()

@@ -40,7 +40,8 @@ import subprocess
 import sys
 
 SEP = chr(9)
-SEED = "00000000-0000-0000-0000-000000000001"   # migrations/001_initial.sql: default dev user AND workspace
+DONE_STATES = ("completed", "done")
+SEED ="00000000-0000-0000-0000-000000000001"   # migrations/001_initial.sql: default dev user AND workspace
 TEST_LIKE = (r"u.email ~* '\.(test|invalid|local|example)$' "
              r"OR u.email ~* '@(example|test|verify|foundry)\.' "
              r"OR u.email ~* '(^|[._+-])(test|qa|demo|dev|probe|prompt|e2e)([._+@0-9-]|$)' "
@@ -221,7 +222,9 @@ def findings(P: dict) -> list[str]:
         f.append("No tool has ever been connected: the cross-tool promise has never run on real data.")
     if P["revenue"]["paying"] == 0:
         f.append("No paying customer (no active subscription carries a Stripe id).")
-    done = P["tasks_by_status"].get("done", 0)
+    # The product's own done-state is 'completed' (TasksClient); 'done' is accepted too.
+    # Checking only 'done' would fire this finding falsely once real work is completed.
+    done = sum(P["tasks_by_status"].get(k, 0) for k in DONE_STATES)
     total_tasks = sum(P["tasks_by_status"].values())
     if total_tasks >= 20 and done == 0:
         f.append(f"{total_tasks} tasks exist and none is done: the task board is not being used to finish work.")
