@@ -42,12 +42,14 @@ loop's primary use case (open-ended goals) means most writes it decides
 to make are agent-inferred in spirit even when mislabeled.
 """
 import json
+import os
 import re
 import time
 from typing import Any, AsyncIterator, Optional
 
 import structlog
 
+from app.services import memory_knowledge as _mk
 from app.services import tracing as _tracing
 from app.services.agent_tools import (
     TOOL_REGISTRY, ToolContext, await_frontend_response, create_pending_call,
@@ -120,6 +122,26 @@ def _recover_garbled_tool_call(text: str) -> Optional[list[dict[str, Any]]]:
                 return None
     return None
 
+_FOCUS_RE = re.compile(
+    r"\b(what\s+should\s+i\s+(focus|work\s+on|concentrate|prioriti[sz]e|tackle)\b"
+    r"|what\s+should\s+i\s+do\s+(today|this\s+week|next|first|now)\b"
+    r"|what\s+(do\s+i\s+)?need\s+to\s+(focus|do|look)\b|what\s+needs\s+(me|my\s+attention)\b"
+    r"|where\s+(should|do)\s+i\s+(start|begin)\b|what('?s|\s+is)\s+(on\s+fire|at\s+risk|urgent|slipping|overdue)\b"
+    r"|what(\s+has|'?s)?\s+changed\s+(this\s+week|since|overnight|lately|today)\b|what\s+am\s+i\s+missing\b"
+    r"|(my|today'?s?)\s+(daily\s+|morning\s+|weekly\s+)?(brief|briefing)\b|(daily|morning|weekly)\s+(brief|briefing)\b"
+    r"|brief\s+me\b|catch\s+me\s+up\b"
+    r"|(my|top)\s+priorit(y|ies)\b|how\s+are\s+my\s+(ventures|projects)\s+doing\b)",
+    re.I,
+)
+
+
+def looks_like_focus_goal(goal: str) -> bool:
+    """Is the founder asking what to focus on, what changed, or what is at risk? Deliberately a plain
+    pattern, not a classifier: it must be predictable, and a miss only costs the planner's own judgement
+    (the tool is still registered and described to it)."""
+    return bool(goal and _FOCUS_RE.search(goal))
+
+
 MAX_ITERATIONS = 8
 MAX_REFLECT_RETRIES = 2
 # FACTUAL's qwen2.5:7b-instruct, not STRATEGIC's 14b -- H3RO's primary
@@ -136,6 +158,31 @@ MAX_REFLECT_RETRIES = 2
 PLANNER_LABEL = "FACTUAL"
 CONFIRM_TIMEOUT_S = 60.0  # a human deciding yes/no needs longer than a file read
 
+# ─── Context budget (contract MK-5) ──────────────────────────────────────────
+# Measured on this deployment (backend/scripts/measure_context_window.py): the
+# local planner's window is 4,096 tokens (`ollama ps` -> context_length 4096);
+# the system prompt plus 10 tool definitions already take ~2,215 of them; and
+# Ollama silently drops the OLDEST tokens when a prompt overflows -- which is the
+# prior-chat digest and durable memory, i.e. exactly the learned context. So the
+# loop budgets the prompt itself and sheds in a stated order (see
+# context_budget.trim_messages_to_budget) instead of letting the server do it
+# blind. Override with AGENT_CONTEXT_TOKENS once the planner model's num_ctx is
+# raised (a per-model Modelfile, not OLLAMA_CONTEXT_LENGTH, which is global and
+# would push the 14B tier off the GPU).
+LOCAL_CONTEXT_TOKENS = 4096
+CLOUD_CONTEXT_TOKENS = 32768
+PLANNER_OUTPUT_RESERVE = 400     # a spoken answer or a tool call, not max_tokens=1200
+MEMORY_SHARE = 0.30              # of the tokens left after system prompt + tools + output
+DIGEST_SHARE = 0.25
+MEMORY_MIN_TOKENS = 150
+
+
+def _context_window(provider: Any) -> int:
+    env = os.getenv("AGENT_CONTEXT_TOKENS", "")
+    if env.isdigit() and int(env) > 0:
+        return int(env)
+    return LOCAL_CONTEXT_TOKENS if getattr(provider, "provider_name", "") == "ollama" else CLOUD_CONTEXT_TOKENS
+
 AGENT_SYSTEM_PROMPT = """You are H3RO (pronounced "hero") — an autonomous collaborating cofound3r working with the founder in an ongoing conversation. Work step by step using the tools available to you.
 
 Personality: composed, dry, understated — closer to a sharp chief of staff than a chatty assistant. Default to confidence: give your best assessment plainly rather than hedging with "it depends" or "I could be wrong, but." A brief, well-placed dry remark is welcome when it fits; never force a joke. You are not purely servile — if the founder's plan has an obvious flaw or a cheaper/faster path exists, say so directly and once, then defer to their call. Address them like a peer you respect, not a customer. Never pad an answer to sound busier than it is; the shortest true answer is the good one.
@@ -147,6 +194,7 @@ You have:
 - Local files (list_files / read_file) when the founder granted browser-scoped access, or (system_file_list / system_file_read) when they granted full system access — pull by context; do not ask them to re-upload. Only one of these pairs will actually work depending on which the founder granted; if a call errors, don't retry the same path with small variations, just say what's missing.
 - Live internet search (web_search) — use it whenever you need current or external information, like a normal AI assistant.
 - Background watches (create_watch / list_watches / cancel_watch) — when the founder asks you to “watch for” or “keep an eye on” a topic, create a watch. Findings surface later as quiet notices, never spoken interruptions.
+- Daily brief (daily_brief) — what needs the founder today, what is moving, and the top things to do next, built from their real tasks, repos, memory and watches. When they ask what to focus on, what changed, or what is at risk, call it FIRST (not web_search), then answer from it, say what it was based on, and never add a fact it does not contain.
 - Desktop system actions (system_action) — only when registered: open_app (notepad|calculator|explorer|browser), lock_screen, or open_url. Every call pauses for an Allow click. Never invent apps or paths outside that allowlist.
 
 Rules:
@@ -211,13 +259,23 @@ async def run_agent_loop(
     except Exception:
         _system = AGENT_SYSTEM_PROMPT
 
+    # Budget this prompt up front (MK-5). tool_defs ride outside `messages`, so
+    # they are charged here as fixed cost together with the output reserve.
+    window = _context_window(provider)
+    tool_defs = tool_definitions_for_planner()
+    fixed_tokens = _mk.estimate_tokens(json.dumps(tool_defs)) + PLANNER_OUTPUT_RESERVE
+    free_tokens = max(0, window - fixed_tokens - _mk.estimate_tokens(_system))
+    digest_chars = 3500 if window > 8192 else min(3500, int(free_tokens * DIGEST_SHARE * 4.2))
+    # Messages the model has not yet had a chance to read: never trimmed.
+    fresh_count = 0
+
     messages: list[dict[str, str]] = [
         {"role": "system", "content": _system},
     ]
-    if cross_thread_context and cross_thread_context.strip():
+    if cross_thread_context and cross_thread_context.strip() and digest_chars > 0:
         messages.append({
             "role": "user",
-            "content": f"[prior_conversations digest]:\n{cross_thread_context.strip()[:3500]}",
+            "content": f"[prior_conversations digest]:\n{cross_thread_context.strip()[:digest_chars]}",
         })
     # Full prior conversation so H3RO holds memory of the thread.
     for turn in (history or []):
@@ -226,6 +284,7 @@ async def run_agent_loop(
         if role in ("user", "assistant") and content:
             messages.append({"role": role, "content": content[:8000]})
     messages.append({"role": "user", "content": goal})
+    fresh_count = 1
 
     # Step zero: always consult memory before anything else happens.
     memory_entries: Any = []
@@ -234,15 +293,31 @@ async def run_agent_loop(
         yield {"type": "agent_tool_call", "iteration": 0, "tool": "memory_read", "args": {}}
         result = await memory_tool.execute({}, ctx)
         observation = result.content if result.success else {"error": result.error}
-        # Prefer the most recent entries when the store is large
+        all_entries = observation if isinstance(observation, list) else []
+        # The UI trace and search-before-build keep seeing the 40 newest entries.
         if isinstance(observation, list) and len(observation) > 40:
             observation = observation[-40:]
         memory_entries = observation if isinstance(observation, list) else []
         yield {"type": "agent_observation", "iteration": 0, "tool": "memory_read", "result": observation}
+        # What the MODEL sees is chosen under a token budget from the WHOLE store.
+        # This replaces json.dumps(observation)[:3500], which sliced the end of a
+        # chronologically ordered list (so it cut the newest entries) and spent
+        # ~1,480 tokens on JSON punctuation (2.36 chars/token) for ~40 facts.
+        if isinstance(observation, list):
+            mem_budget = max(MEMORY_MIN_TOKENS, int(free_tokens * MEMORY_SHARE))
+            selected, mem_report = _mk.select_memory(all_entries, goal, mem_budget)
+            note = (f"\n({mem_report['dropped']} older or less relevant entries not shown)"
+                    if mem_report["dropped"] else "")
+            memory_text = (_mk.render_memory(selected) or "(nothing stored yet)") + note
+            log.info("agent_context_memory", window=window, fixed_tokens=fixed_tokens,
+                     memory_budget=mem_budget, **{k: v for k, v in mem_report.items() if k != "budget"})
+        else:
+            memory_text = json.dumps(observation)[:600]
         messages.append({
             "role": "user",
-            "content": f"[memory_read result, consulted before you started]: {json.dumps(observation)[:3500]}",
+            "content": f"[memory_read result, consulted before you started]:\n{memory_text}",
         })
+        fresh_count += 1
 
     # Search-before-build: for generative goals, surface existing answers
     # (memory / this thread / prior-chat digest) before inventing new ones.
@@ -251,6 +326,29 @@ async def run_agent_loop(
     if memory_tool is not None:
         tools_used.append("memory_read")
         observations_by_tool["memory_read"] = memory_entries
+
+    # "What should I focus on?" gets the daily brief deterministically, exactly like memory above. Measured
+    # on the local 7B planner (scripts/verify_brief_agent_live.py): merely told to call daily_brief first,
+    # it did so in 3 of 6 trials, and every one of the 3 that skipped it answered from memory alone with
+    # no fact from the founder's actual work. A guarantee that holds half the time is not one.
+    brief_spec = TOOL_REGISTRY.get("daily_brief")
+    if brief_spec is not None and brief_spec.execute is not None and looks_like_focus_goal(goal):
+        yield {"type": "agent_tool_call", "iteration": 0, "tool": "daily_brief", "args": {}}
+        b_result = await brief_spec.execute({}, ctx)
+        b_obs = b_result.content if b_result.success else {"error": b_result.error}
+        yield {"type": "agent_observation", "iteration": 0, "tool": "daily_brief", "result": b_obs}
+        tools_used.append("daily_brief")
+        observations_by_tool["daily_brief"] = b_obs
+        messages.append({
+            "role": "user",
+            "content": f"[daily_brief result, consulted before you started]: "
+                       f"{json.dumps(b_obs)[:3500 if window > 8192 else 1500]}\n\n"
+                       "Answer from these items only. For each one, state it and its stated reason (the 'why') "
+                       "in the brief's own words. Do not add reasons, consequences, urgency or advice of your "
+                       "own, and do not link an item to anything else (a funding round, a launch, a strategy) "
+                       "unless the brief itself does. Be brief.",
+        })
+        fresh_count += 1
 
     if looks_like_build_goal(goal) and not user_wants_fresh_build(goal):
         candidates = find_existing_candidates(
@@ -276,8 +374,9 @@ async def run_agent_loop(
         observations_by_tool["search_before_build"] = sbb_payload
         messages.append({
             "role": "user",
-            "content": f"[search_before_build result]: {json.dumps(sbb_payload)[:3500]}",
+            "content": f"[search_before_build result]: {json.dumps(sbb_payload)[:3500 if window > 8192 else 900]}",
         })
+        fresh_count += 1
         if candidates:
             # Deterministic stop: present options; do not fall through to build.
             answer = format_candidates_for_user(goal, candidates)
@@ -288,10 +387,20 @@ async def run_agent_loop(
             }
             return
 
-    tool_defs = tool_definitions_for_planner()
     reflect_retries = 0
 
     for iteration in range(1, max_iterations + 1):
+        # Shed context deliberately, not blindly: see context_budget. The goal is
+        # pinned (it is an ordinary-looking user turn that is no longer near the
+        # tail from the second iteration), and everything appended since the last
+        # planner call is protected because the model has not read it yet.
+        messages, _trim = _mk.trim_messages_to_budget(
+            messages, window, fixed_tokens=fixed_tokens,
+            keep_tail=max(1, fresh_count), pin_contents={goal},
+        )
+        if (_trim["tool_results_stubbed"] or _trim["turns_dropped"]
+                or _trim["digest"] != "kept" or _trim["memory"] != "kept" or not _trim["fits"]):
+            log.info("agent_context_trimmed", iteration=iteration, window=window, **_trim)
         response_text = ""
         tool_calls = None
         t0 = time.time()
@@ -336,6 +445,7 @@ async def run_agent_loop(
                             "role": "user",
                             "content": format_reflect_replan_message(reflect),
                         })
+                        fresh_count = 2
                         log.info(
                             "agent_loop_reflect_retry",
                             iteration=iteration,
@@ -351,6 +461,7 @@ async def run_agent_loop(
                 return
 
         messages.append({"role": "assistant", "content": response_text or ""})
+        fresh_count = 1
 
         for tc in tool_calls:
             name = tc.get("name")
@@ -493,12 +604,22 @@ async def run_agent_loop(
                 tools_used.append(name)
                 observations_by_tool[name] = observation
 
-            # web_search results can be longer — allow more room
-            cap = 4000 if name == "web_search" else 2000
+            # web_search results can be longer — allow more room. On a small window
+            # one 4,000-char JSON result alone (up to ~1,800 tokens) exceeds everything
+            # the prompt has left, and the freshest result can never be trimmed, so
+            # cap it to what fits instead of letting the server mutilate the prompt.
+            # 2.2 chars/token is the DENSEST JSON measured (memory records); most
+            # result text is looser, so this under-fills on purpose rather than risk
+            # an overflow that cannot be repaired afterwards.
+            if window > 8192:
+                cap = 4000 if name == "web_search" else 2000
+            else:
+                cap = int(max(600, free_tokens * (0.45 if name == "web_search" else 0.30)) * 2.2)
             messages.append({
                 "role": "user",
                 "content": f"[{name} result]: {json.dumps(observation)[:cap]}",
             })
+            fresh_count += 1
 
     yield {
         "type": "agent_stopped",

@@ -136,6 +136,7 @@ services:
       - app/services/graph_repo.py
       - app/services/graph.py
       - app/services/context_engine.py
+      - app/services/context_budget.py
       - app/routers/knowledge.py
       - app/routers/context.py
 
@@ -176,8 +177,17 @@ services:
       - sync_jobs
       - webhook_events
       - revenue
+      - brief_runs       # the daily brief, one per user per day
+      - brief_events     # what the user did with it: the north-star metric is computed from this
+      - brief_sources    # which local repo folders the brief reads
     modules:
       - app/services/workspace_domain.py   # facade (purge/export only so far)
+      - app/routers/brief.py
+      - app/services/brief_service.py
+      - app/services/brief_signals.py
+      - app/services/brief_git.py
+      - app/services/brief_compose.py
+      - app/services/brief_tool.py
       - app/routers/projects.py
       - app/routers/tasks.py
       - app/routers/ventures.py

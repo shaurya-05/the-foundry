@@ -1446,3 +1446,196 @@ instead of a result. Installed from `requirements.txt`.
 | V-11 provenance, both backends | pass |
 | SQLite identity | pass |
 | contracts / imports / boundaries | all clean |
+
+## 2026-11-25 — Context budget: the learned context was the first thing the planner lost
+
+Branch `perf/context-budget`. Not merged, not deployed. Full analysis and the
+decisions it leaves open: `docs/ANALYSIS-context-memory-capacity.md`.
+
+The local planner's window is 4,096 tokens (`ollama ps`). The agent system prompt and
+ten tool schemas take 2,215 of them before anyone speaks, and Ollama drops the OLDEST
+tokens when a prompt overflows. The prior-conversation digest and durable memory are the
+oldest non-system content, so on a long thread they were the first thing lost, silently.
+Measured: a digest fact recalled 7/8 inside the window and 0/8 past it.
+
+### What changed
+
+- `app/services/context_budget.py` (new, Memory & Knowledge; registered in
+  `ownership.yaml`, reached only through the facade): a fitted token estimator,
+  two-channel memory selection (standing + relevance, BM25 + exponential recency +
+  provenance), and priority-ordered prompt trimming that reports what it shed (MK-5).
+- `agent_loop.py`: budgets its own prompt; pins the goal; memory is chosen from the whole
+  store under a budget and rendered compactly (3.0x fewer tokens than the JSON it
+  replaces); tool results are capped to what fits.
+- `memory_tool.py`: appends are serialised per (workspace, user). 39/40 concurrent
+  appends were lost on SQLite and 33/40 on Postgres; 0/40 after, on both.
+- `agent_retrieval.py`: a failed embedding is no longer cached for 5 minutes or searched
+  with.
+- `tests/test_agent_loop_refinements.py`: repaired. It patched `agent_loop.MODEL_REGISTRY`,
+  which Stage 4 removed; two tests had been erroring on `main`, and CI does not run unit
+  tests, which is why nobody saw it.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (context_budget, loop budget, embedding, concurrency, refinements) | 44 pass |
+| the new loop test and the embedding test fail against the old code | yes (3/4 and 2/4) |
+| contracts / imports / boundaries / migrations gates | clean, 0 new violations |
+| V-11 provenance, both backends | 12/12 |
+| concurrency, SQLite and Postgres (throwaway container, not production) | 0 lost |
+| live A/B on qwen2.5:7b, old loop from `main` vs new, 8 trials, long thread | 0/8 -> 8/8 |
+| same, control where everything fits | 8/8 -> 8/8 |
+| `measure_context_window.py calibrate` | worst text 0.99x |
+
+### Found while building, and corrected
+
+- **My first token estimator was wrong in both directions.** One chars/token ratio per
+  kind of text ran 0.24x-1.90x of the true count. Qwen tokenizes every digit separately.
+  Replaced with a fit; the calibration script now gates it and caught a real Spanish
+  undercount (0.94x) that hand-picked fixtures missed. Treating accented letters as part
+  of a word was tried and was worse.
+- **The first live run hung with the GPU idle.** The loop had finished; the aiosqlite
+  worker thread kept the process alive. Not a model problem.
+- **A bug in my own trimmer**: a trimmed tool-result stub was re-tagged as an old "turn"
+  and dropped, and the goal could be dropped as old history from iteration 2. Both now
+  have regression tests.
+
+### Stated plainly, not done
+
+- Lexical selection cannot bridge a paraphrase: 3/8 on a question sharing no word with
+  the fact. Semantic matching needs an embedding-provider decision (analysis 7.2).
+- At a 4k window the safety margin costs 666 of the 1,481 free tokens. Raising the
+  planner to 8k (+0.38 GB, measured) returns it; that changes production runtime config,
+  so it is left to you (analysis 7.1).
+- No zero-vector embedding is stored in production today; the
+  embedding fallback remains a latent hazard on the write paths, left unchanged.
+- The memory store is still a JSON array; MK-3 (append-only) is not true of it. This
+  branch's atomic append is a stopgap for Stage 5, not a substitute.
+- Not measured: latency through the voice path, and whether trimming perturbs Ollama's
+  prompt-prefix cache between iterations.
+
+## 2026-11-27 — The MVP: a daily brief that cannot lie, and the loop that measures it
+
+Branch `mvp/daily-brief` (on top of `perf/context-budget`). Not merged, not deployed.
+
+The product's headline promise ("one agent that reads your whole portfolio") had never run on real
+data. This builds the smallest thing that makes it true and measurable: each morning H3RO shows one
+page, built only from the founder's own tasks, repositories, memory and watches, where every line
+opens to the evidence it came from, plus the three things to do next, with one-tap "add as task".
+
+### What exists
+
+- `brief_signals` (pure rules over rows), `brief_git` (reads local repos: no account, no OAuth, no
+  network), `brief_compose` (deterministic ranking plus an optional model pass behind a hard
+  validator), `brief_service` (once per user per day, stored), `routers/brief`, and the
+  `daily_brief` agent tool. All inside Workspace Domain; memory is reached through the Memory &
+  Knowledge facade (`read_memory_entries`, additive); no new cross-service table access.
+- Migration 023: `brief_runs`, `brief_events` (a closed event set enforced by the database),
+  `brief_sources`. Mirrored in the SQLite schema. All three are in the workspace purge.
+- Frontend: `BriefCard` in the dashboard's results pane, in place of "answers will appear here".
+  Falls back to the old placeholder against a backend without the route.
+- The calibrated product pulse now computes the north-star metric (weekly briefed operators who act)
+  from `brief_events`, and reports a database without the tables as "not deployed", not as an error.
+
+### The brief's two promises, and how each is enforced
+
+- *It does not lie.* Every line is a signal built from real rows. A model may only rephrase the top
+  actions, and anything it writes is validated against the signals it cites: a number, a name or a
+  link that is not in them gets that action dropped.
+- *It does not fail.* The deterministic brief is complete without a model; any provider failure,
+  timeout, malformed or dishonest reply falls back to it, and the page says which one it was.
+
+### Measured, and what the measurement changed
+
+| Question | Result | Decision |
+|---|---|---|
+| Is the model pass safe? (qwen2.5 7B, 10 runs; 14B, 8 runs) | validator accepted 10/10 and 8/8, nothing invented | safe |
+| Is it better than the rules? | actions 93% / 95% specific; headline specific in 0/10 and 2/8 | headline is never taken from the model |
+| Should it be on by default? | not better, 2-4 s slower | **off by default** (`BRIEF_USE_LLM=1` opts in); the opt-in mode backfills so it never shows fewer actions than the rules |
+| Does H3RO answer "what should I focus on?" from real work? | answers containing a fact found only in the brief: 0/6 without the tool; 3/6 with it merely described; **6/6** once the loop calls it deterministically | `looks_like_focus_goal` triggers it, like memory |
+| Generation time (rule-based, real repo included) | 375 ms | fast enough to compute on open |
+
+### Found by using it, not by testing it
+
+- A new user's first screen was a forced "Connect GitHub" step for a connector that has never worked
+  (no OAuth credentials, no connection ever made). Deleted the redirect (`middleware.ts`); the
+  connect page still exists for OAuth callbacks and Settings.
+- Adding a repo did not change the brief, because the one-minute refresh throttle swallowed it. A
+  change to the sources now defeats the throttle, once.
+- Both bugs, and the model-writes-the-headline idea, were invisible to unit tests and obvious in a
+  browser and in a measurement. The first "grounded" metric also could not tell the two arms apart
+  (its fact list overlapped memory), and was rebuilt before anything was claimed from it.
+- The pulse looked for task status `done`; the product writes `completed`. Fixed, and calibrated.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (152, including 96 for the brief) | pass |
+| contracts, imports, boundaries, migrations gates | clean, 0 new violations |
+| brief on Postgres built from the migration chain (typed params, upsert, purge) | pass |
+| pulse calibration against a known answer (now includes the north-star metric) | pass |
+| frontend lint and production build | pass |
+| deploy rehearsal on a snapshot copy of production's real data: pending migrations 019-023 apply in order, no row lost, schema reaches parity, brief runs on a real workspace | pass |
+
+### Stated plainly, not done
+
+- Production still runs the September build. The rehearsal shows the migrations apply and the new
+  code runs on real data; the deploy itself needs a decision and an approval.
+- No GitHub or Notion connector (needs an OAuth app). The local-repo source is desktop-only by design.
+- No scheduled or pushed delivery: the brief is computed when opened. A morning notification is next.
+- The model pass is measured on one demo workspace and two model sizes; the default is a judgement.
+- The deploy rehearsal ran the service layer on the migrated copy; it did not boot the new container.
+
+## 2026-11-27 - Presentation-ready: a launcher that says GO or NO-GO, and what rehearsing it found
+
+Branch `mvp/daily-brief`. Not merged, not deployed. The goal was a demo that cannot fail on stage, so
+the work was to run the whole demo flow in a real browser at 1920x1080 and fix what a person would see.
+
+### What exists
+
+- `scripts/demo/start-demo.ps1`: one command. Stops old demo servers, makes a fresh SQLite database, seeds
+  the fictional operator, builds and serves the production frontend, loads the planner model into the GPU
+  and holds it for 4 hours, then checks the brief (generated, every "needs you" line has evidence, coverage
+  footer present), the dashboard route and GPU residency, and prints GO or NO-GO. About 10 s warm, about 45 s
+  with a rebuild. Ports 8010/3015: 8000/3000 belong to production's Docker on this machine.
+
+### Found by rehearsing, not by testing
+
+| Finding | Fix |
+|---|---|
+| A "please verify your email" banner on the demo account, which can never receive email | seeder marks the local fictional account verified (it already refuses non-local backends) |
+| A file-permissions form sat above the brief for every new user, twice triggered on load | the panel opens only on demand (File access chip, or tapping the orb); the brief is the first screen |
+| The "receipt" under each line read `project: 59f4a9fa...`, a raw ID | evidence now carries a human `title` and `detail` (task name, due date, priority, project; watch finding; memory text; commit subjects). Display-only: the grounding validator still reads `ref`/`label`, so it cannot widen what a model may cite. 3 new tests |
+| The agent's tool step dumped the whole brief as JSON into the results pane | a compact "BRIEF: Read your daily brief" card |
+| The agent added reasons nothing supported ("critical for your seed round"): 7 of 10 answers | one instruction where the brief is read: restate items and their stated reasons, add none. 7/10 -> 0/10; control arm unchanged (6/10); grounded 0/10 -> 10/10 |
+| PowerShell 5.1 resolves `localhost` to IPv6 first and waits 2 s per call; the launcher's own probe timed out against a healthy server | script probes use 127.0.0.1 |
+| Native stderr under `$ErrorActionPreference='Stop'` made a successful `npm run build` fatal | build runs through `cmd` to a log file and is judged by exit code |
+
+### Measured, and what invalidated two measurements
+
+- The editorialising metric is marker-based (critical, will help, because, ensure...). Its detector is
+  calibrated against known sentences before any number is trusted. n = 10 per arm, one 7B model, one question.
+- Two baseline runs were discarded: a manual chat in the browser had saved a conversation digest into
+  memory, so the "without the brief" arm quoted the brief. Re-seeded to clean state and re-measured. The
+  consequence is operational: re-run the launcher before every presentation.
+- The first grounding fact list was tuned to a different workspace and scored 0/8 for the arm that works;
+  rebuilt around facts present only in the brief's sources.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| unit tests (full discovery) | 162 pass |
+| 4 CI gates | clean |
+| frontend production build, lint on changed files | pass (pre-existing warnings in untouched files) |
+| full demo flow in headless Chrome: brief, receipt, Add as task (task row with source 'brief' plus viewed/item_opened/task_created events confirmed in the database), agent answer, Clear returns the brief | pass |
+
+### Stated plainly, not done
+
+- Still not deployed; still no connector; the model result is n=10 on one workspace.
+- The desktop (Electron) build was not rebuilt or run this session; the demo runs the web frontend locally.
+- Live mode (always-listening) defaults to on and asks for the mic; the presenter checklist handles it, the
+  default is unchanged.
+

@@ -53,11 +53,18 @@ async def write_memory(workspace_id: str, user_id: str, text: str,
     return await append_memory_entry(workspace_id, user_id, text, source=source)
 
 
-# Contract operation `read_memory` is deliberately NOT exposed here yet. The
-# only reader today is the agent loop, which reaches memory through the
-# `memory_read` ToolSpec rather than a direct call, so a facade function would
-# be a wrapper with no caller. Adding it when Stage 5 needs it is additive;
-# adding it now would be inventing an interface to look complete.
+async def read_memory_entries(workspace_id: str, user_id: str) -> list[dict]:
+    """Contract: read_memory. Every stored entry for this user, oldest first.
+
+    This was deliberately absent until something other than the agent loop needed it:
+    a facade function with no caller is an interface invented to look complete. The
+    daily brief (Workspace Domain) is that second caller. It reads, it does not write,
+    so MK-1 (every write declares its source) is untouched. Callers that put memory in a
+    prompt must bound it first (MK-5): see `select_memory`.
+    """
+    from app.services.memory_tool import read_memory_entries as _r
+
+    return await _r(workspace_id, user_id)
 
 
 # ─── Retrieval and context ───────────────────────────────────────────────────
@@ -97,6 +104,34 @@ def generate_insights(*args: Any, **kwargs: Any) -> Any:
     from app.services.context_engine import generate_insights as _g
 
     return _g(*args, **kwargs)
+
+
+# ─── Context budgeting (MK-5) ────────────────────────────────────────────────
+# What enters the planner's prompt is bounded and the caller is told what did
+# not fit. Named pass-throughs, like the graph repository below: handing back
+# `context_budget` itself would satisfy the import checker while narrowing
+# nothing.
+def estimate_tokens(text: str) -> int:
+    from app.services import context_budget
+    return context_budget.estimate_tokens(text)
+
+
+def select_memory(*a: Any, **k: Any) -> Any:
+    """Contract: read_memory (query, limit -> entries, truncated). Returns
+    (entries, report); report.dropped is MK-5's "told, not silently partial"."""
+    from app.services import context_budget
+    return context_budget.select_memory(*a, **k)
+
+
+def render_memory(entries: Any) -> str:
+    from app.services import context_budget
+    return context_budget.render_memory(entries)
+
+
+def trim_messages_to_budget(*a: Any, **k: Any) -> Any:
+    """Contract: build_planner_context (token_budget -> dropped_for_budget)."""
+    from app.services import context_budget
+    return context_budget.trim_messages_to_budget(*a, **k)
 
 
 # ─── The workspace graph ─────────────────────────────────────────────────────

@@ -888,3 +888,46 @@ BEGIN
     SELECT RAISE(ABORT, 'agent_memory: every entry must declare a recognised source (V-11)');
 END;
 
+
+-- ─── Daily brief (023). Mirrors migrations/023_daily_brief.sql ─────────────────
+-- One stored brief per (workspace, user, day); brief_events is the instrumentation the
+-- north-star metric is computed from. event_type is a closed set enforced here, as on Postgres.
+CREATE TABLE IF NOT EXISTS brief_runs (
+    id TEXT PRIMARY KEY DEFAULT (gen_random_uuid()),
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    brief_date TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('deterministic', 'llm')),
+    payload TEXT NOT NULL,
+    signal_count INTEGER NOT NULL DEFAULT 0,
+    generation_ms INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (workspace_id, user_id, brief_date)
+);
+
+CREATE INDEX IF NOT EXISTS brief_runs_user_idx
+    ON brief_runs (workspace_id, user_id, brief_date DESC);
+
+CREATE TABLE IF NOT EXISTS brief_events (
+    id TEXT PRIMARY KEY DEFAULT (gen_random_uuid()),
+    brief_id TEXT NOT NULL REFERENCES brief_runs(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL CHECK (event_type IN
+        ('viewed', 'item_opened', 'task_created', 'dismissed', 'listened', 'refreshed')),
+    item_id TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS brief_events_user_idx
+    ON brief_events (workspace_id, user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS brief_events_brief_idx
+    ON brief_events (brief_id);
+
+CREATE TABLE IF NOT EXISTS brief_sources (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    repos TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (workspace_id, user_id)
+);

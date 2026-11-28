@@ -7,6 +7,7 @@ import Markdown from '@/components/ui/Markdown'
 import { API_URL } from '@/lib/config'
 import { getToken } from '@/lib/auth'
 import H3roMark from '@/components/brand/H3roMark'
+import BriefCard from '@/components/brief/BriefCard'
 import H3roJarvisOrb from '@/components/h3ro/H3roJarvisOrb'
 import {
   warmVoices,
@@ -34,7 +35,7 @@ import { runSystemAction } from '@/lib/systemActions'
 
 type SourceCard = {
   id: string
-  kind: 'search' | 'document' | 'listing' | 'trace'
+  kind: 'search' | 'document' | 'listing' | 'trace' | 'brief'
   title: string
   body: string
   links?: { title: string; url: string; snippet?: string }[]
@@ -189,6 +190,18 @@ function formatObservation(tool: string, result: unknown): SourceCard | null {
       body: lines.length ? lines.join('\n') : (data?.note || 'Empty'),
     }
   }
+  if (tool === 'daily_brief') {
+    // The brief is already on screen as the Results card; echoing its raw JSON here is noise.
+    const data = result as { headline?: string; based_on?: string[]; error?: string }
+    if (data?.error) return { id, kind: 'brief', title: 'Daily brief', body: String(data.error) }
+    const basis = Array.isArray(data?.based_on) && data.based_on.length ? `Based on ${data.based_on.join(', ')}` : ''
+    return {
+      id,
+      kind: 'brief',
+      title: 'Read your daily brief',
+      body: [data?.headline, basis].filter(Boolean).join('\n') || 'Read today\'s brief',
+    }
+  }
   if (tool === 'memory_read' || tool === 'memory_write') return null
   const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2)
   return { id, kind: 'trace', title: tool, body: text.slice(0, 2000) }
@@ -211,7 +224,6 @@ export default function H3roVoiceStage() {
   const [folderName, setFolderName] = useState<string | null>(null)
   const [grantedFiles, setGrantedFiles] = useState<string[]>([])
   const [filesOpen, setFilesOpen] = useState(false)
-  const [accessReady, setAccessReady] = useState(false)
   const [accessSkipped, setAccessSkipped] = useState(false)
   const [quietInput, setQuietInput] = useState('')
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([])
@@ -278,11 +290,9 @@ export default function H3roVoiceStage() {
       setGrantedFiles(files.map(f => f.name))
       if (files.length) has = true
     }
-    setAccessReady(true)
     if (!has) {
       const skipped = typeof window !== 'undefined' && sessionStorage.getItem('h3ro_files_skipped') === '1'
       setAccessSkipped(skipped)
-      if (!skipped) setFilesOpen(true)
     }
     return has
   }
@@ -883,7 +893,8 @@ export default function H3roVoiceStage() {
     : 'Talk to H3RO'
 
   const hasAccess = folderConnected || grantedFiles.length > 0
-  const needsAccessPrompt = accessReady && !hasAccess && !accessSkipped
+  // The file-access panel opens on demand (the File access chip, or tapping the orb to talk), never
+  // unprompted: a new user's first screen is the brief, not a permissions form above it.
   const hasResults = exchanges.length > 0
 
   return (
@@ -931,7 +942,7 @@ export default function H3roVoiceStage() {
           <button onClick={() => setConversationOn(v => !v)} style={chipStyle(conversationOn)} title="Keep listening after speaking (push-to-talk follow-up)">
             {conversationOn ? '● Live' : '○ Live'}
           </button>
-          <button onClick={() => setFilesOpen(v => !v)} style={chipStyle(hasAccess || filesOpen || needsAccessPrompt)}>
+          <button onClick={() => setFilesOpen(v => !v)} style={chipStyle(hasAccess || filesOpen)}>
             {folderConnected ? '● Full access' : grantedFiles.length ? `● ${grantedFiles.length} files` : '○ File access'}
           </button>
           <button
@@ -961,10 +972,9 @@ export default function H3roVoiceStage() {
         </div>
       </div>
 
-      {(filesOpen || needsAccessPrompt) && (
+      {filesOpen && (
         <div className="liquid-glass-strong" style={{
           padding: '16px 18px', borderRadius: 14, flexShrink: 0,
-          background: needsAccessPrompt ? 'rgba(159,222,250,0.12)' : undefined,
         }}>
           <div style={{ fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 14, marginBottom: 4 }}>
             How should H3RO access your files?
@@ -1337,14 +1347,18 @@ export default function H3roVoiceStage() {
 
           <div ref={resultsRef} style={{ flex: 1, overflow: 'auto', padding: '16px 18px' }}>
             {!hasResults && (
-              <div style={{
-                height: '100%', minHeight: 200, display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-                color: 'var(--color-n400)', fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.55, padding: 24,
-              }}>
-                <div style={{ marginBottom: 8, opacity: 0.7 }}><H3roMark size={18} /></div>
-                Answers, web searches, and documents he finds will appear here.
-              </div>
+              <BriefCard
+                fallback={(
+                  <div style={{
+                    height: '100%', minHeight: 200, display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+                    color: 'var(--color-n400)', fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.55, padding: 24,
+                  }}>
+                    <div style={{ marginBottom: 8, opacity: 0.7 }}><H3roMark size={18} /></div>
+                    Answers, web searches, and documents he finds will appear here.
+                  </div>
+                )}
+              />
             )}
 
             {exchanges.map((ex, i) => {
@@ -1451,6 +1465,7 @@ function SourcePanel({ card }: { card: SourceCard }) {
     card.kind === 'search' ? 'WEB SEARCH'
     : card.kind === 'document' ? 'DOCUMENT'
     : card.kind === 'listing' ? 'FILES'
+    : card.kind === 'brief' ? 'BRIEF'
     : 'SOURCE'
 
   return (
@@ -1509,11 +1524,11 @@ function SourcePanel({ card }: { card: SourceCard }) {
               </div>
             ))}
           </div>
-        ) : card.kind === 'document' || card.kind === 'listing' ? (
+        ) : card.kind === 'document' || card.kind === 'listing' || card.kind === 'brief' ? (
           <pre style={{
             margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-            fontFamily: card.kind === 'listing' ? 'var(--font-ibm-plex-mono)' : 'var(--font-archivo)',
-            fontSize: card.kind === 'listing' ? 11 : 13,
+            fontFamily: card.kind === 'listing' || card.kind === 'brief' ? 'var(--font-ibm-plex-mono)' : 'var(--font-archivo)',
+            fontSize: card.kind === 'listing' || card.kind === 'brief' ? 11 : 13,
             lineHeight: 1.55, color: 'var(--color-ink)',
           }}>
             {card.body}

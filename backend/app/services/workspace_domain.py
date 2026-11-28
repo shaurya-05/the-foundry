@@ -28,6 +28,10 @@ TABLES: list[TableSpec] = [
     TableSpec("cloud_sync_link", user_purgeable=False),
     TableSpec("sync_jobs", user_purgeable=False),
     TableSpec("revenue", user_purgeable=False),
+    # The daily brief. Events first so the order reads child-before-parent (the FKs also cascade).
+    TableSpec("brief_events", user_col="user_id"),
+    TableSpec("brief_runs", user_col="user_id"),
+    TableSpec("brief_sources", user_col="user_id"),
 ]
 
 

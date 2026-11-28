@@ -183,7 +183,7 @@ class TestLoopTraceSearchBeforeBuild(unittest.IsolatedAsyncioTestCase):
 
         events: list[dict[str, Any]] = []
         with patch.dict("app.services.agent_loop.TOOL_REGISTRY", {"memory_read": mem_spec}, clear=False), \
-             patch("app.services.agent_loop.MODEL_REGISTRY", {"FACTUAL": mock_provider}), \
+             patch("app.services.agent_loop.get_provider", return_value=mock_provider), \
              patch("app.services.agent_loop.tool_definitions_for_planner", return_value=[]):
             from app.services import agent_loop as al
 
@@ -255,7 +255,7 @@ class TestLoopTraceReflectReplan(unittest.IsolatedAsyncioTestCase):
 
         events: list[dict[str, Any]] = []
         with patch.dict("app.services.agent_loop.TOOL_REGISTRY", {"memory_read": mem_spec}, clear=False), \
-             patch("app.services.agent_loop.MODEL_REGISTRY", {"FACTUAL": mock_provider}), \
+             patch("app.services.agent_loop.get_provider", return_value=mock_provider), \
              patch("app.services.agent_loop.tool_definitions_for_planner", return_value=[]):
             from app.services import agent_loop as al
 
