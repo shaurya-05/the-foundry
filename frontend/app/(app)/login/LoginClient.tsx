@@ -73,7 +73,7 @@ function LoginClientInner() {
         <Found3ryWordmark size="md" />
         <div style={{ marginTop: 6, display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
           <span style={{
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontSize: 10,
             color: 'var(--color-n600)',
             letterSpacing: '0.10em',
@@ -111,7 +111,7 @@ function LoginClientInner() {
                 border: 'none',
                 borderBottom: tab === t ? '2px solid var(--color-arc-cyan)' : '2px solid transparent',
                 cursor: 'pointer',
-                fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontWeight: 700,
                 fontSize: 12,
                 letterSpacing: '0.10em',
@@ -190,7 +190,7 @@ function LoginClientInner() {
                   padding: 0,
                   cursor: 'pointer',
                   color: 'var(--color-ink)',
-                  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   fontWeight: 700,
                   fontSize: 11,
                   letterSpacing: '0.08em',
@@ -228,9 +228,9 @@ function LoginClientInner() {
               gap: 10,
               marginBottom: 20,
               cursor: 'pointer',
-              fontFamily: 'var(--font-plex-serif), serif',
+              fontFamily: 'var(--font-ui)',
               fontWeight: 500,
-              fontStyle: 'italic',
+              fontStyle: 'normal',
               fontSize: 13,
               color: 'var(--color-n600)',
               lineHeight: 1.5,
@@ -260,7 +260,7 @@ function LoginClientInner() {
               borderRight: '1px solid var(--color-n200)',
               borderBottom: '1px solid var(--color-n200)',
               color: 'var(--color-ink)',
-              fontFamily: 'var(--font-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontSize: 12,
               letterSpacing: '0.04em',
             }}>
@@ -281,9 +281,9 @@ function LoginClientInner() {
               background: loading ? 'var(--color-n200)' : 'var(--color-arc-cyan)',
               color: 'var(--color-ink)',
               border: 'none',
-              borderRadius: 2,
+              borderRadius: 'var(--r-ctl)',
               cursor: loading ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontWeight: 700,
               fontSize: 14,
               letterSpacing: '0.08em',
@@ -311,9 +311,9 @@ function LoginClientInner() {
                   border: 'none',
                   padding: 0,
                   cursor: 'pointer',
-                  fontFamily: 'var(--font-plex-serif), serif',
+                  fontFamily: 'var(--font-ui)',
                   fontWeight: 500,
-                  fontStyle: 'italic',
+                  fontStyle: 'normal',
                   fontSize: 13,
                   color: 'var(--color-n600)',
                 }}
@@ -337,7 +337,7 @@ function LoginClientInner() {
 
       <div style={{
         marginTop: 28,
-        fontFamily: 'var(--font-plex-mono), monospace',
+        fontFamily: 'var(--font-data)',
         fontWeight: 500,
         fontSize: 10,
         color: 'var(--color-n600)',
@@ -355,7 +355,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div style={{ marginBottom: 18 }}>
       <div style={{
-        fontFamily: 'var(--font-plex-mono), monospace',
+        fontFamily: 'var(--font-data)',
         fontWeight: 500,
         fontSize: 11,
         color: 'var(--color-n600)',
@@ -377,7 +377,7 @@ const inputStyle: React.CSSProperties = {
   borderBottom: '1px solid var(--color-n400)',
   borderRadius: 0,
   padding: '8px 0',
-  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 400,
   fontSize: 15,
   lineHeight: 1.3,
@@ -389,7 +389,7 @@ const inputStyle: React.CSSProperties = {
 
 const hintStyle: React.CSSProperties = {
   marginTop: 6,
-  fontFamily: 'var(--font-plex-mono), monospace',
+  fontFamily: 'var(--font-data)',
   fontWeight: 500,
   fontSize: 10,
   color: 'var(--color-n400)',

@@ -262,8 +262,8 @@ export default function H3roJarvisOrb({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontFamily: 'var(--font-archivo-black), var(--font-archivo), system-ui, sans-serif',
-            fontWeight: 400,
+            fontFamily: 'var(--font-label)', fontWeight: 700,
+            
             fontSize: markSize,
             lineHeight: 1,
             letterSpacing: '0.06em',

@@ -45,7 +45,7 @@ export default function EmptyState({ icon, title, subtitle, action, accent = '#6
       <div>
         <h3
           style={{
-            fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 16,
             fontWeight: 700,
             letterSpacing: '-0.01em',
@@ -59,7 +59,7 @@ export default function EmptyState({ icon, title, subtitle, action, accent = '#6
         {subtitle && (
           <p
             style={{
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 13,
               color: 'var(--text-muted)',
               maxWidth: 280,

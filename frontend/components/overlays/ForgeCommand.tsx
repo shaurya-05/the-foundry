@@ -185,7 +185,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
               border: 'none',
               outline: 'none',
               color: 'var(--color-ink)',
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 15,
             }}
           />
@@ -199,7 +199,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
             />
           )}
           <span style={{
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontWeight: 500,
             fontSize: 10,
             letterSpacing: '0.10em',
@@ -237,7 +237,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
               >
                 <span style={{
                   color: 'var(--color-arc-cyan-deep)',
-                  fontFamily: 'var(--font-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontSize: 12,
                   flexShrink: 0,
                 }}>
@@ -245,7 +245,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
-                    fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                    fontFamily: 'var(--font-ui)',
                     fontWeight: 700,
                     fontSize: 14,
                     letterSpacing: '0.02em',
@@ -257,7 +257,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
                     {cmd.label}
                   </div>
                   <div style={{
-                    fontFamily: 'var(--font-plex-mono), monospace',
+                    fontFamily: 'var(--font-data)',
                     fontWeight: 500,
                     fontSize: 11,
                     color: 'var(--color-n600)',
@@ -292,7 +292,7 @@ export default function ForgeCommand({ onClose }: ForgeCommandProps) {
             <span
               key={hint}
               style={{
-                fontFamily: 'var(--font-plex-mono), monospace',
+                fontFamily: 'var(--font-data)',
                 fontWeight: 500,
                 fontSize: 10,
                 color: 'var(--color-n400)',

@@ -112,7 +112,7 @@ function OnboardingConnectInner() {
         <Found3ryWordmark size="md" />
         <div style={{
           marginTop: 8,
-          fontFamily: 'var(--font-plex-mono), monospace',
+          fontFamily: 'var(--font-data)',
           fontSize: 10,
           color: 'var(--color-n600)',
           letterSpacing: '0.10em',
@@ -147,9 +147,9 @@ function OnboardingConnectInner() {
 
           <div style={{
             marginBottom: 8,
-            fontFamily: 'var(--font-plex-serif), serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 500,
-            fontStyle: 'italic',
+            fontStyle: 'normal',
             fontSize: 22,
             color: 'var(--color-ink)',
             lineHeight: 1.3,
@@ -159,7 +159,7 @@ function OnboardingConnectInner() {
 
           <div style={{
             marginBottom: 28,
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontSize: 12,
             color: 'var(--color-n600)',
             letterSpacing: '0.04em',
@@ -177,7 +177,7 @@ function OnboardingConnectInner() {
               borderRight: '1px solid var(--color-n200)',
               borderBottom: '1px solid var(--color-n200)',
               color: 'var(--color-ink)',
-              fontFamily: 'var(--font-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontSize: 12,
               letterSpacing: '0.04em',
             }}>
@@ -199,9 +199,9 @@ function OnboardingConnectInner() {
               background: busy ? 'var(--color-n200)' : 'var(--color-arc-cyan)',
               color: 'var(--color-ink)',
               border: 'none',
-              borderRadius: 2,
+              borderRadius: 'var(--r-ctl)',
               cursor: busy ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontWeight: 700,
               fontSize: 14,
               letterSpacing: '0.08em',
@@ -223,7 +223,7 @@ function OnboardingConnectInner() {
           {/* Coming soon */}
           <div style={{
             marginTop: 16,
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontSize: 11,
             color: 'var(--color-n600)',
             letterSpacing: '0.06em',
@@ -242,7 +242,7 @@ function OnboardingConnectInner() {
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          fontFamily: 'var(--font-plex-mono), monospace',
+          fontFamily: 'var(--font-data)',
           fontSize: 11,
           color: 'var(--color-n600)',
           letterSpacing: '0.06em',

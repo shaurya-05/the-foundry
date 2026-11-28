@@ -35,7 +35,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
         minWidth: 200,
         height: 'calc(100vh - 16px)',
         margin: '8px 0 8px 8px',
-        borderRadius: 18,
+        borderRadius: 'var(--r-panel)',
         zIndex: 40,
         flexShrink: 0,
         /* No parent filter — it kills backdrop-filter frost on this surface */
@@ -50,7 +50,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
         <Found3ryWordmark size="sm" />
         <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 6 }}>
           <span style={{
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontSize: 10,
             color: 'var(--color-n600)',
             letterSpacing: '0.10em',
@@ -80,7 +80,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
           style={{
             display: 'flex', alignItems: 'center', gap: 10,
             padding: '8px 10px',
-            borderRadius: 10,
+            borderRadius: 'var(--r-panel)',
             textDecoration: 'none',
             background: pathname === '/settings' ? 'var(--color-arc-soft)' : 'transparent',
             borderLeft: pathname === '/settings' ? '2px solid var(--color-arc-cyan)' : '2px solid transparent',
@@ -94,10 +94,10 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
           }}
         >
           <div style={{
-            width: 26, height: 26, borderRadius: 8, flexShrink: 0,
+            width: 26, height: 26, borderRadius: 'var(--r-ctl)', flexShrink: 0,
             background: 'var(--color-arc-cyan)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 700, fontSize: 11, color: '#F4F7FA',
             letterSpacing: '0.04em',
           }}>
@@ -105,7 +105,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 12, fontWeight: 700,
               color: 'var(--color-ink)',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -113,7 +113,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
               {user?.display_name || 'Sign in'}
             </div>
             <div style={{
-              fontFamily: 'var(--font-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontSize: 9,
               color: 'var(--color-n600)',
               letterSpacing: '0.04em',
@@ -148,7 +148,7 @@ export default function Sidebar({ onCopilot }: { onCopilot: () => void }) {
           <H3roMark size={13} />
           <span style={{
             marginLeft: 'auto',
-            fontFamily: 'var(--font-ibm-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontWeight: 500,
             fontSize: 9,
             letterSpacing: '0.05em',
@@ -173,7 +173,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         background: active ? 'var(--color-arc-soft)' : 'transparent',
         textDecoration: 'none',
         marginBottom: 2,
-        borderRadius: 10,
+        borderRadius: 'var(--r-panel)',
         transition: 'background-color var(--duration-fast, 120ms) var(--ease-out, ease-out)',
       }}
       onMouseEnter={(e) => {
@@ -191,7 +191,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       </span>
       <div>
         <div style={{
-          fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+          fontFamily: 'var(--font-ui)',
           fontWeight: 700,
           fontSize: 12,
           letterSpacing: '0.08em',
@@ -201,7 +201,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
           {item.label === 'H3RO' ? <H3roMark size={12} /> : item.label}
         </div>
         <div style={{
-          fontFamily: 'var(--font-plex-mono), monospace',
+          fontFamily: 'var(--font-data)',
           fontWeight: 500,
           fontSize: 9,
           letterSpacing: '0.05em',

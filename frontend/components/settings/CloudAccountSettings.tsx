@@ -18,11 +18,11 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 const inputStyle: CSSProperties = {
   width: '100%',
   padding: '8px 12px',
-  borderRadius: 8,
+  borderRadius: 'var(--r-ctl)',
   border: '1px solid var(--border)',
   background: 'var(--bg-elevated, var(--bg-primary))',
   color: 'var(--text-primary)',
-  fontFamily: 'var(--font-archivo)',
+  fontFamily: 'var(--font-ui)',
   fontSize: 14,
   outline: 'none',
   boxSizing: 'border-box',
@@ -30,12 +30,12 @@ const inputStyle: CSSProperties = {
 
 const btnPrimary: CSSProperties = {
   padding: '8px 14px',
-  borderRadius: 8,
+  borderRadius: 'var(--r-ctl)',
   border: 'none',
   cursor: 'pointer',
   background: 'var(--color-ink)',
   color: '#fff',
-  fontFamily: 'var(--font-barlow-condensed)',
+  fontFamily: 'var(--font-label)',
   fontWeight: 700,
   fontSize: 12,
   letterSpacing: '0.08em',
@@ -92,7 +92,7 @@ export default function CloudAccountSettings() {
 
   if (!available) {
     return (
-      <div style={{ padding: '4px 0 8px', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-archivo)', lineHeight: 1.45 }}>
+      <div style={{ padding: '4px 0 8px', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ui)', lineHeight: 1.45 }}>
         Cloud account linking is available in the FOUND3RY desktop app. This browser session cannot store encrypted cloud tokens.
       </div>
     )
@@ -246,7 +246,7 @@ export default function CloudAccountSettings() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-archivo)', lineHeight: 1.45, maxWidth: 560 }}>
+      <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ui)', lineHeight: 1.45, maxWidth: 560 }}>
         Optionally link this install to a found3ry.com account (create one or sign in).
         Your local desktop account stays separate. Tokens are encrypted on this device.
         After linking, restart once so tokens load into the backend — then sync runs
@@ -255,9 +255,9 @@ export default function CloudAccountSettings() {
 
       {!syncEnabled && (
         <div style={{
-          padding: '10px 12px', borderRadius: 8,
+          padding: '10px 12px', borderRadius: 'var(--r-ctl)',
           border: '1px solid var(--border)', fontSize: 12, color: 'var(--color-n600)',
-          fontFamily: 'var(--font-ibm-plex-mono)', lineHeight: 1.4,
+          fontFamily: 'var(--font-data)', lineHeight: 1.4,
         }}>
           Cloud sync is off (<code>CLOUD_SYNC_ENABLED=0</code>). Set it to 1 in{' '}
           <code>.env.desktop</code> and restart the app to enable linking.
@@ -265,9 +265,9 @@ export default function CloudAccountSettings() {
       )}
 
       <div style={{
-        padding: '12px 14px', borderRadius: 8,
+        padding: '12px 14px', borderRadius: 'var(--r-ctl)',
         border: '1px solid var(--border)',
-        fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 12,
+        fontFamily: 'var(--font-data)', fontSize: 12,
         color: 'var(--text-primary)',
       }}>
         <div style={{ letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 6 }}>
@@ -393,16 +393,16 @@ export default function CloudAccountSettings() {
       )}
 
       {error && (
-        <div style={{ fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{error}</div>
+        <div style={{ fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-data)' }}>{error}</div>
       )}
       {okMsg && (
-        <div style={{ fontSize: 12, color: 'var(--color-n600)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{okMsg}</div>
+        <div style={{ fontSize: 12, color: 'var(--color-n600)', fontFamily: 'var(--font-data)' }}>{okMsg}</div>
       )}
       {pushSummary && (
         <pre style={{
-          margin: 0, padding: '10px 12px', borderRadius: 8,
+          margin: 0, padding: '10px 12px', borderRadius: 'var(--r-ctl)',
           border: '1px solid var(--border)', fontSize: 11,
-          fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--text-muted)',
+          fontFamily: 'var(--font-data)', color: 'var(--text-muted)',
           whiteSpace: 'pre-wrap',
         }}>
           {pushSummary}

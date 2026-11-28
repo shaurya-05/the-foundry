@@ -141,16 +141,16 @@ export default function H3roStyleSettings() {
     padding: '8px 10px',
     background: 'var(--bg-elevated, var(--bg))',
     border: '1px solid var(--border)',
-    borderRadius: 7,
+    borderRadius: 'var(--r-ctl)',
     color: 'var(--text-primary)',
-    fontFamily: 'var(--font-barlow)',
+    fontFamily: 'var(--font-ui)',
     fontSize: 13,
   }
 
   return (
     <div style={{ padding: '0 20px 16px' }}>
       <p style={{
-        fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-barlow)',
+        fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-ui)',
         lineHeight: 1.55, marginBottom: 14,
       }}>
         H3RO adapts how it talks based on your feedback (e.g. &ldquo;keep answers shorter&rdquo;).
@@ -160,20 +160,20 @@ export default function H3roStyleSettings() {
       <div style={{
         padding: '10px 12px', marginBottom: 16,
         background: 'var(--bg-muted, transparent)',
-        border: '1px solid var(--border)', borderRadius: 8,
+        border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
       }}>
         <div style={{
-          fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10,
+          fontFamily: 'var(--font-data)', fontSize: 10,
           letterSpacing: '0.08em', textTransform: 'uppercase',
           color: 'var(--text-muted)', marginBottom: 4,
         }}>
           Current style
         </div>
-        <div style={{ fontSize: 14, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>
+        <div style={{ fontSize: 14, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
           {plainSummary(style)}
         </div>
         {style.notes && (
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, fontFamily: 'var(--font-barlow)' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, fontFamily: 'var(--font-ui)' }}>
             Note: {style.notes}
           </div>
         )}
@@ -237,16 +237,16 @@ export default function H3roStyleSettings() {
           onClick={onReset}
           style={{
             padding: '8px 16px', background: 'none',
-            border: '1px solid var(--border)', borderRadius: 7,
+            border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
             color: 'var(--text-secondary)', cursor: saving ? 'wait' : 'pointer',
-            fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+            fontFamily: 'var(--font-label)', fontWeight: 600,
             fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase',
           }}
         >
           Reset to default
         </button>
         {status && (
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
             {status}
           </span>
         )}
@@ -257,7 +257,7 @@ export default function H3roStyleSettings() {
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontFamily: 'var(--font-ibm-plex-mono)',
+  fontFamily: 'var(--font-data)',
   fontSize: 10,
   letterSpacing: '0.08em',
   textTransform: 'uppercase',

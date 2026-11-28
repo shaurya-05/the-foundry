@@ -28,7 +28,7 @@ export default function EyebrowLabel({
     <p
       className={className}
       style={{
-        fontFamily: 'var(--font-plex-mono), monospace',
+        fontFamily: 'var(--font-data)',
         fontSize: 11,
         fontWeight: 500,
         lineHeight: 1.4,

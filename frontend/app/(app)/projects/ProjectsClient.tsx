@@ -240,18 +240,18 @@ export default function ProjectsClient() {
           zIndex: 999, backdropFilter: 'blur(4px)',
         }} onClick={() => setShowCreateModal(false)}>
           <div onClick={e => e.stopPropagation()} className="liquid-glass-strong" style={{
-            borderRadius: 16,
+            borderRadius: 'var(--r-panel)',
             width: '100%', maxWidth: 560,
             maxHeight: '80vh', overflow: 'auto',
           }}>
             <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--border)' }}>
               <h3 style={{
-                fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 18,
+                fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 18,
                 letterSpacing: '0.04em', color: 'var(--text-primary)', marginBottom: 4,
               }}>
                 Configure Your Build
               </h3>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
                 &quot;{newTitle}&quot; — select what the AI should generate
               </p>
             </div>
@@ -261,12 +261,12 @@ export default function ProjectsClient() {
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <span style={{
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 11,
+                    fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 11,
                     letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-ink)',
                   }}>Project Plan</span>
                   <button onClick={selectAllPlan} style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-data)',
                     textDecoration: 'underline',
                   }}>Select all</button>
                 </div>
@@ -280,15 +280,15 @@ export default function ProjectsClient() {
                 ].map(item => (
                   <label key={item.key} style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 12px',
-                    borderRadius: 8, marginBottom: 4, cursor: 'pointer',
+                    borderRadius: 'var(--r-ctl)', marginBottom: 4, cursor: 'pointer',
                     background: createSections[item.key] ? 'rgba(232,35,31,0.04)' : 'transparent',
                     border: `1px solid ${createSections[item.key] ? 'rgba(232,35,31,0.15)' : 'transparent'}`,
                   }}>
                     <input type="checkbox" checked={createSections[item.key]} onChange={() => toggleSection(item.key)}
                       style={{ marginTop: 2, accentColor: 'var(--color-ink)' }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>{item.label}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{item.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>{item.label}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>{item.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -298,12 +298,12 @@ export default function ProjectsClient() {
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <span style={{
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 11,
+                    fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 11,
                     letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-arc-cyan-deep)',
                   }}>Launch Brief</span>
                   <button onClick={selectAllBrief} style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-data)',
                     textDecoration: 'underline',
                   }}>Select all</button>
                 </div>
@@ -319,15 +319,15 @@ export default function ProjectsClient() {
                 ].map(item => (
                   <label key={item.key} style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 12px',
-                    borderRadius: 8, marginBottom: 4, cursor: 'pointer',
+                    borderRadius: 'var(--r-ctl)', marginBottom: 4, cursor: 'pointer',
                     background: createSections[item.key] ? 'rgba(10,133,255,0.04)' : 'transparent',
                     border: `1px solid ${createSections[item.key] ? 'rgba(10,133,255,0.15)' : 'transparent'}`,
                   }}>
                     <input type="checkbox" checked={createSections[item.key]} onChange={() => toggleSection(item.key)}
                       style={{ marginTop: 2, accentColor: 'var(--color-arc-cyan-deep)' }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>{item.label}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{item.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>{item.label}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>{item.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -341,7 +341,7 @@ export default function ProjectsClient() {
             }}>
               <button onClick={selectAll} style={{
                 background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: 11, color: 'var(--color-ink)', fontFamily: 'var(--font-barlow-condensed)',
+                fontSize: 11, color: 'var(--color-ink)', fontFamily: 'var(--font-label)',
                 fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
               }}>
                 SELECT ALL
@@ -368,13 +368,13 @@ export default function ProjectsClient() {
           zIndex: 999, backdropFilter: 'blur(4px)',
         }} onClick={() => setShowConceptModal(false)}>
           <div onClick={e => e.stopPropagation()} className="liquid-glass-strong" style={{
-            borderRadius: 16,
+            borderRadius: 'var(--r-panel)',
             width: '100%', maxWidth: 560,
             maxHeight: '80vh', overflow: 'auto',
           }}>
             <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--border)' }}>
               <h3 style={{
-                fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 18,
+                fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 18,
                 letterSpacing: '0.04em', color: 'var(--text-primary)', marginBottom: 8,
               }}>
                 Generate From Concept
@@ -395,12 +395,12 @@ export default function ProjectsClient() {
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <span style={{
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 11,
+                    fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 11,
                     letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-arc-cyan-deep)',
                   }}>Launch Brief</span>
                   <button onClick={() => setConceptSections(prev => ({ ...prev, pitch: true, problem: true, solution: true, target_market: true, mvp: true, go_to_market: true, key_metrics: true, funding: true }))} style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-data)',
                     textDecoration: 'underline',
                   }}>Select all</button>
                 </div>
@@ -416,15 +416,15 @@ export default function ProjectsClient() {
                 ].map(item => (
                   <label key={item.key} style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 12px',
-                    borderRadius: 8, marginBottom: 4, cursor: 'pointer',
+                    borderRadius: 'var(--r-ctl)', marginBottom: 4, cursor: 'pointer',
                     background: conceptSections[item.key] ? 'rgba(10,133,255,0.04)' : 'transparent',
                     border: `1px solid ${conceptSections[item.key] ? 'rgba(10,133,255,0.15)' : 'transparent'}`,
                   }}>
                     <input type="checkbox" checked={conceptSections[item.key]} onChange={() => toggleConceptSection(item.key)}
                       style={{ marginTop: 2, accentColor: 'var(--color-arc-cyan-deep)' }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>{item.label}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{item.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>{item.label}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>{item.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -434,12 +434,12 @@ export default function ProjectsClient() {
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <span style={{
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 11,
+                    fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 11,
                     letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-ink)',
                   }}>Project Plan</span>
                   <button onClick={() => setConceptSections(prev => ({ ...prev, overview: true, objectives: true, milestones: true, technical: true, success_criteria: true, tasks: true }))} style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-data)',
                     textDecoration: 'underline',
                   }}>Select all</button>
                 </div>
@@ -453,15 +453,15 @@ export default function ProjectsClient() {
                 ].map(item => (
                   <label key={item.key} style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 12px',
-                    borderRadius: 8, marginBottom: 4, cursor: 'pointer',
+                    borderRadius: 'var(--r-ctl)', marginBottom: 4, cursor: 'pointer',
                     background: conceptSections[item.key] ? 'rgba(232,35,31,0.04)' : 'transparent',
                     border: `1px solid ${conceptSections[item.key] ? 'rgba(232,35,31,0.15)' : 'transparent'}`,
                   }}>
                     <input type="checkbox" checked={conceptSections[item.key]} onChange={() => toggleConceptSection(item.key)}
                       style={{ marginTop: 2, accentColor: 'var(--color-ink)' }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>{item.label}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{item.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>{item.label}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>{item.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -475,7 +475,7 @@ export default function ProjectsClient() {
             }}>
               <button onClick={() => setConceptSections(Object.fromEntries(Object.keys(conceptSections).map(k => [k, true])))} style={{
                 background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: 11, color: 'var(--color-ink)', fontFamily: 'var(--font-barlow-condensed)',
+                fontSize: 11, color: 'var(--color-ink)', fontFamily: 'var(--font-label)',
                 fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
               }}>
                 SELECT ALL
@@ -574,7 +574,7 @@ export default function ProjectsClient() {
                     </div>
                     <h3
                       style={{
-                        fontFamily: 'var(--font-barlow-condensed)',
+                        fontFamily: 'var(--font-label)',
                         fontWeight: 700,
                         fontSize: 18,
                         letterSpacing: '0.04em',
@@ -590,7 +590,7 @@ export default function ProjectsClient() {
                         style={{
                           height: 3,
                           background: 'rgba(0,0,0,0.06)',
-                          borderRadius: 2,
+                          borderRadius: 'var(--r-ctl)',
                           overflow: 'hidden',
                         }}
                       >
@@ -599,7 +599,7 @@ export default function ProjectsClient() {
                             height: '100%',
                             width: `${progress * 100}%`,
                             background: 'var(--color-n600)',
-                            borderRadius: 2,
+                            borderRadius: 'var(--r-ctl)',
                             transition: 'width 0.3s ease',
                           }}
                         />
@@ -739,7 +739,7 @@ function ProjectExpandedView({
     padding: '6px 14px', border: 'none', cursor: 'pointer',
     background: active ? 'rgba(232,35,31,0.08)' : 'transparent',
     color: active ? 'var(--color-ink)' : 'var(--text-muted)',
-    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+    fontFamily: 'var(--font-label)', fontWeight: 600,
     fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
     borderBottom: active ? '2px solid #141413' : '2px solid transparent',
   })
@@ -771,13 +771,13 @@ function ProjectExpandedView({
                 onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); onUpdateProject({ plan: planDraft }); setEditingPlan(false) }}}
                 autoFocus
                 style={{
-                  width: '100%', minHeight: 300, padding: 12, borderRadius: 8,
+                  width: '100%', minHeight: 300, padding: 12, borderRadius: 'var(--r-ctl)',
                   border: '1px solid var(--border)', background: 'var(--bg)',
-                  fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 12,
+                  fontFamily: 'var(--font-data)', fontSize: 12,
                   color: 'var(--text-primary)', resize: 'vertical', outline: 'none',
                 }}
               />
-              <div style={{ fontSize: 10, color: 'var(--text-subtle)', marginTop: 4, fontFamily: 'var(--font-ibm-plex-mono)' }}>
+              <div style={{ fontSize: 10, color: 'var(--text-subtle)', marginTop: 4, fontFamily: 'var(--font-data)' }}>
                 Cmd+S to save, or click outside
               </div>
             </div>
@@ -809,9 +809,9 @@ function ProjectExpandedView({
           onBlur={() => onUpdateProject({ notes: notesDraft })}
           placeholder="Add project notes, ideas, research... Auto-saves when you click away."
           style={{
-            width: '100%', minHeight: 200, padding: 12, borderRadius: 8,
+            width: '100%', minHeight: 200, padding: 12, borderRadius: 'var(--r-ctl)',
             border: '1px solid var(--border)', background: 'var(--bg)',
-            fontFamily: 'var(--font-barlow)', fontSize: 13,
+            fontFamily: 'var(--font-ui)', fontSize: 13,
             color: 'var(--text-primary)', resize: 'vertical', outline: 'none',
           }}
         />
@@ -825,7 +825,7 @@ function ProjectExpandedView({
           ) : tasks.map(t => (
             <div key={t.id} style={{
               display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px',
-              background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--border)',
+              background: 'var(--bg)', borderRadius: 'var(--r-ctl)', border: '1px solid var(--border)',
             }}>
               <span className="badge" style={{
                 background: t.status === 'completed' ? 'rgba(22,163,74,0.1)' : 'rgba(0,0,0,0.04)',
@@ -833,7 +833,7 @@ function ProjectExpandedView({
               }}>
                 {t.status}
               </span>
-              <span style={{ fontSize: 13, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)', flex: 1 }}>
+              <span style={{ fontSize: 13, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)', flex: 1 }}>
                 {t.title}
               </span>
             </div>
@@ -846,18 +846,18 @@ function ProjectExpandedView({
         <div style={{ display: 'flex', flexDirection: 'column', height: 350 }}>
           <div style={{ flex: 1, overflow: 'auto', marginBottom: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {chatMessages.length === 0 && !chatStreaming && (
-              <span style={{ color: 'var(--text-muted)', fontSize: 12, fontFamily: 'var(--font-ibm-plex-mono)', padding: 12 }}>
+              <span style={{ color: 'var(--text-muted)', fontSize: 12, fontFamily: 'var(--font-data)', padding: 12 }}>
                 Ask COFOUND3R about this project — it has full context of the plan, tasks, and notes.
               </span>
             )}
             {chatMessages.map(m => (
               <div key={m.id} style={{
-                padding: '8px 12px', borderRadius: 8, maxWidth: '85%',
+                padding: '8px 12px', borderRadius: 'var(--r-ctl)', maxWidth: '85%',
                 alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                 background: m.role === 'user' ? 'rgba(232,35,31,0.08)' : 'var(--bg)',
                 border: `1px solid ${m.role === 'user' ? 'rgba(232,35,31,0.15)' : 'var(--border)'}`,
               }}>
-                <div style={{ fontSize: 12, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                   {m.content}
                 </div>
               </div>

@@ -215,7 +215,7 @@ function ConnectionsClientInner() {
         <div className="mb-2">
           <EyebrowLabel number="01" keyword="Connectors" />
         </div>
-        <h1 className="font-archivo-black text-4xl text-ink leading-none mb-2">Connections.</h1>
+        <h1 className="font-label font-bold text-4xl text-ink leading-none mb-2">Connections.</h1>
         <p className="text-n600 text-base mb-6 max-w-xl">
           Authorize the tools you already use. Passive ingestion only — your data stays where it is;
           we just index it into your workspace graph so the agent can reason across everything you ship.
@@ -248,7 +248,7 @@ function ConnectionsClientInner() {
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
-                    <span className="font-archivo-black text-lg text-ink">{meta.label}</span>
+                    <span className="font-label font-bold text-lg text-ink">{meta.label}</span>
                     {meta.status === 'soon' && (
                       <span className="text-[10px] font-mono uppercase tracking-wider text-n600 border border-n200 px-2 py-0.5">
                         Soon
@@ -324,7 +324,7 @@ function ConnectionsClientInner() {
                 >
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
-                      <span className="font-archivo-black text-sm text-ink uppercase">{j.provider}</span>
+                      <span className="font-label font-bold text-sm text-ink uppercase">{j.provider}</span>
                       <span
                         className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 ${
                           j.status === 'completed'

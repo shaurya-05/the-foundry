@@ -311,16 +311,16 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
         display: 'flex',
         flexDirection: 'column',
         overflow: 'visible',
-        borderRadius: 22,
+        borderRadius: 'var(--r-panel)',
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', borderRadius: 22 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', borderRadius: 'var(--r-panel)' }}>
         <div style={{ padding: '16px 18px 0', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div className="h3ros-pulse" style={{ width: 6, height: 6, background: 'var(--color-arc-cyan)', borderRadius: 2 }} />
+              <div className="h3ros-pulse" style={{ width: 6, height: 6, background: 'var(--color-arc-cyan)', borderRadius: 'var(--r-ctl)' }} />
               <span style={{
-                fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontWeight: 700, fontSize: 13, letterSpacing: '0.08em',
                 textTransform: 'uppercase', color: 'var(--color-ink)',
               }}>
@@ -332,7 +332,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
               onClick={onClose}
               aria-label="Close"
               style={{
-                background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: 8,
+                background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
                 cursor: 'pointer', color: 'var(--color-n600)', fontSize: 18, lineHeight: 1,
                 width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
@@ -377,7 +377,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
           </div>
           {needsAccess && (
             <div style={{
-              fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n600)',
+              fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)',
               marginBottom: 10, lineHeight: 1.4,
             }}>
               Continue without files and attach in chat, select specific files, or grant full folder access (Desktop / Documents / user folder).
@@ -393,7 +393,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                   padding: '8px 14px', background: 'none', border: 'none',
                   borderBottom: tab === t ? '2px solid var(--color-arc-cyan)' : '2px solid transparent',
                   cursor: 'pointer',
-                  fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontWeight: 500, fontSize: 11, letterSpacing: '0.10em', textTransform: 'uppercase',
                   color: tab === t ? 'var(--color-ink)' : 'var(--color-n600)',
                 }}
@@ -427,7 +427,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
 
               <div style={{
                 marginTop: 14,
-                fontFamily: 'var(--font-ibm-plex-mono)',
+                fontFamily: 'var(--font-data)',
                 fontSize: 11,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
@@ -439,9 +439,9 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
               {(interim || (messages.length === 0 && voiceState === 'idle')) && (
                 <div style={{
                   marginTop: 10, maxWidth: 280, textAlign: 'center',
-                  fontFamily: 'var(--font-archivo)', fontSize: 13, lineHeight: 1.45,
+                  fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.45,
                   color: interim ? 'var(--color-ink)' : 'var(--color-n600)',
-                  fontStyle: interim ? 'normal' : 'italic',
+                  fontStyle: 'normal',
                 }}>
                   {interim || 'Your collaborating cofound3r. Just talk.'}
                 </div>
@@ -456,8 +456,8 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                       style={{
                         padding: '10px 12px', textAlign: 'left', cursor: 'pointer',
                         background: 'rgba(255,255,255,0.12)', border: '1px solid var(--border)',
-                        borderRadius: 10, color: 'var(--color-ink)',
-                        fontFamily: 'var(--font-archivo)', fontSize: 12,
+                        borderRadius: 'var(--r-panel)', color: 'var(--color-ink)',
+                        fontFamily: 'var(--font-ui)', fontSize: 12,
                       }}
                     >
                       <span style={{ color: 'var(--color-arc-cyan)', marginRight: 8 }}>→</span>
@@ -468,13 +468,13 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
               )}
 
               {error && (
-                <div style={{ marginTop: 8, color: 'var(--color-signal)', fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, textAlign: 'center' }}>
+                <div style={{ marginTop: 8, color: 'var(--color-signal)', fontFamily: 'var(--font-data)', fontSize: 11, textAlign: 'center' }}>
                   {error}
                 </div>
               )}
 
               {!isSpeechRecognitionSupported() && (
-                <div style={{ marginTop: 8, fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-n600)' }}>
+                <div style={{ marginTop: 8, fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-n600)' }}>
                   Voice unavailable — type below
                 </div>
               )}
@@ -486,8 +486,8 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                 style={{
                   width: '100%', padding: '8px 10px',
                   background: 'rgba(255,255,255,0.08)', border: '1px solid var(--border)',
-                  borderRadius: 10, cursor: 'pointer',
-                  fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10,
+                  borderRadius: 'var(--r-panel)', cursor: 'pointer',
+                  fontFamily: 'var(--font-data)', fontSize: 10,
                   letterSpacing: '0.08em', textTransform: 'uppercase',
                   color: 'var(--color-n600)',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -501,7 +501,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
             {transcriptOpen && (
               <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px 12px', minHeight: 0 }}>
                 {messages.length === 0 ? (
-                  <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n400)', textAlign: 'center', padding: 12 }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n400)', textAlign: 'center', padding: 12 }}>
                     Transcript appears here when you talk.
                   </div>
                 ) : (
@@ -517,7 +517,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
               <div style={{
                 display: 'flex', gap: 8, alignItems: 'flex-end',
                 background: 'var(--glass-bg)', border: '1px solid var(--border)',
-                borderRadius: 12, padding: '8px 10px',
+                borderRadius: 'var(--r-panel)', padding: '8px 10px',
               }}>
                 <input
                   value={quietInput}
@@ -533,7 +533,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                   placeholder="Or type quietly…"
                   style={{
                     flex: 1, background: 'none', border: 'none', outline: 'none',
-                    color: 'var(--color-ink)', fontFamily: 'var(--font-archivo)', fontSize: 13,
+                    color: 'var(--color-ink)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   }}
                 />
                 <button
@@ -545,7 +545,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                   style={{
                     background: streaming || !quietInput.trim() ? 'var(--color-n200)' : 'var(--color-arc-cyan)',
                     color: streaming || !quietInput.trim() ? 'var(--color-n400)' : '#F4F7FA',
-                    border: 'none', borderRadius: 8, width: 28, height: 28,
+                    border: 'none', borderRadius: 'var(--r-ctl)', width: 28, height: 28,
                     cursor: streaming || !quietInput.trim() ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
@@ -554,7 +554,7 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
                 </button>
               </div>
               <div style={{
-                fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--color-n400)',
+                fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--color-n400)',
                 marginTop: 8, textAlign: 'center', letterSpacing: '0.06em',
               }}>
                 H3RO · British voice · ⌘J to toggle
@@ -574,10 +574,10 @@ function chip(active: boolean): React.CSSProperties {
   return {
     background: 'var(--glass-bg)',
     border: '1px solid var(--border)',
-    borderRadius: 8,
+    borderRadius: 'var(--r-ctl)',
     cursor: 'pointer',
     color: active ? 'var(--color-arc-cyan)' : 'var(--color-n600)',
-    fontFamily: 'var(--font-ibm-plex-mono), monospace',
+    fontFamily: 'var(--font-data)',
     fontSize: 10,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',
@@ -589,7 +589,7 @@ function MessageBubble({ msg, onConfirmWrite }: { msg: Message; onConfirmWrite: 
   if (msg.role === 'trace') {
     return (
       <div style={{
-        fontFamily: 'var(--font-plex-mono), monospace', fontSize: 11,
+        fontFamily: 'var(--font-data)', fontSize: 11,
         color: 'var(--color-n600)', margin: '4px 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
       }}>
         {msg.content}
@@ -600,14 +600,14 @@ function MessageBubble({ msg, onConfirmWrite }: { msg: Message; onConfirmWrite: 
     return (
       <div style={{
         margin: '10px 0', border: '1px solid var(--color-arc-cyan-deep)',
-        padding: '10px 12px', background: 'var(--color-vellum)', borderRadius: 10,
+        padding: '10px 12px', background: 'var(--color-vellum)', borderRadius: 'var(--r-panel)',
       }}>
-        <div style={{ fontSize: 10, fontFamily: 'var(--font-plex-mono), monospace', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-n600)', marginBottom: 6 }}>
+        <div style={{ fontSize: 10, fontFamily: 'var(--font-data)', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-n600)', marginBottom: 6 }}>
           Remember this?
         </div>
-        <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 13, marginBottom: 8 }}>{msg.content}</div>
+        <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, marginBottom: 8 }}>{msg.content}</div>
         {msg.resolved ? (
-          <div style={{ fontSize: 11, fontFamily: 'var(--font-plex-mono)', color: 'var(--color-n600)' }}>
+          <div style={{ fontSize: 11, fontFamily: 'var(--font-data)', color: 'var(--color-n600)' }}>
             {msg.resolved === 'approved' ? '✓ Saved' : '✗ Not saved'}
           </div>
         ) : (
@@ -636,13 +636,13 @@ function MessageBubble({ msg, onConfirmWrite }: { msg: Message; onConfirmWrite: 
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{
-        fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, letterSpacing: '0.1em',
+        fontFamily: 'var(--font-data)', fontSize: 9, letterSpacing: '0.1em',
         color: isUser ? 'var(--color-n400)' : 'var(--color-arc-cyan)', marginBottom: 4,
       }}>
         {isUser ? 'YOU' : <H3roMark size={9} />}
       </div>
       {isUser ? (
-        <p style={{ fontFamily: 'var(--font-archivo)', fontSize: 13, lineHeight: 1.5, margin: 0 }}>{msg.content}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.5, margin: 0 }}>{msg.content}</p>
       ) : (
         <div className="forge-md"><Markdown content={msg.content} /></div>
       )}
@@ -670,11 +670,11 @@ function SignalsTab() {
         ].map(s => (
           <div key={s.label} style={{
             padding: '14px 16px', background: 'rgba(255,255,255,0.12)',
-            border: '1px solid var(--border)', borderRadius: 12,
+            border: '1px solid var(--border)', borderRadius: 'var(--r-panel)',
           }}>
             <EyebrowLabel keyword={s.label} style={{ marginBottom: 6 }} />
             <div style={{
-              fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 28,
+              fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 28,
               lineHeight: 1, color: 'var(--color-ink)', fontVariantNumeric: 'tabular-nums',
             }}>
               {s.value}
@@ -706,8 +706,8 @@ function OpsTab({ onNavigate }: { onNavigate: (path: string) => void }) {
             style={{
               padding: '10px 14px', textAlign: 'left', cursor: 'pointer',
               background: 'rgba(255,255,255,0.12)', border: '1px solid var(--border)',
-              borderRadius: 12, color: 'var(--color-ink)',
-              fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 12,
+              borderRadius: 'var(--r-panel)', color: 'var(--color-ink)',
+              fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 12,
               letterSpacing: '0.06em', textTransform: 'uppercase', width: '100%',
             }}
           >

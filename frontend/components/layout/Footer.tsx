@@ -68,8 +68,8 @@ export default function Footer({
                 <Crease />
               </div>
               <p style={{
-                fontFamily: 'var(--font-plex-serif), serif',
-                fontStyle: 'italic',
+                fontFamily: 'var(--font-ui)',
+                fontStyle: 'normal',
                 fontWeight: 500,
                 fontSize: 17,
                 lineHeight: 1.5,
@@ -103,7 +103,7 @@ export default function Footer({
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
-                              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                              fontFamily: 'var(--font-ui)',
                               fontSize: 15,
                               color: 'var(--color-off-white)',
                               textDecoration: 'none',
@@ -118,7 +118,7 @@ export default function Footer({
                           <Link
                             href={link.href}
                             style={{
-                              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                              fontFamily: 'var(--font-ui)',
                               fontSize: 15,
                               color: 'var(--color-off-white)',
                               textDecoration: 'none',

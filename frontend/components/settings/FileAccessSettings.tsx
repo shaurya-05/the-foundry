@@ -104,7 +104,7 @@ export default function FileAccessSettings() {
         fontSize: 13,
         lineHeight: 1.45,
         color: 'var(--text-muted)',
-        fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+        fontFamily: 'var(--font-ui)',
       }}>
         Control what H3RO can read on this computer. Changes apply immediately on the dashboard.
         Access stays in this browser — not uploaded to Found3ry servers.
@@ -112,16 +112,16 @@ export default function FileAccessSettings() {
 
       {!supported && (
         <div style={{
-          padding: '10px 12px', marginBottom: 14, borderRadius: 8,
+          padding: '10px 12px', marginBottom: 14, borderRadius: 'var(--r-ctl)',
           border: '1px solid var(--border)', fontSize: 12, color: 'var(--color-n600)',
-          fontFamily: 'var(--font-ibm-plex-mono)',
+          fontFamily: 'var(--font-data)',
         }}>
           This browser doesn&apos;t support folder/file grants. Use Chrome or Edge, or attach files in the H3RO type box.
         </div>
       )}
 
       {error && (
-        <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+        <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-data)' }}>
           {error}
         </div>
       )}
@@ -131,7 +131,7 @@ export default function FileAccessSettings() {
           {folderName ? (
             <>
               <span style={{
-                fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 12, color: 'var(--color-arc-cyan)',
+                fontFamily: 'var(--font-data)', fontSize: 12, color: 'var(--color-arc-cyan)',
               }}>
                 ● {folderName}
               </span>
@@ -153,7 +153,7 @@ export default function FileAccessSettings() {
             </button>
           )}
         </div>
-        <div style={{ marginTop: 6, fontSize: 11, color: 'var(--color-n400)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+        <div style={{ marginTop: 6, fontSize: 11, color: 'var(--color-n400)', fontFamily: 'var(--font-data)' }}>
           Pick Desktop, Documents, or your user folder for the widest reach.
         </div>
       </Field>
@@ -179,8 +179,8 @@ export default function FileAccessSettings() {
             {files.map(name => (
               <span key={name} style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '4px 8px', borderRadius: 8, border: '1px solid var(--border)',
-                fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11,
+                padding: '4px 8px', borderRadius: 'var(--r-ctl)', border: '1px solid var(--border)',
+                fontFamily: 'var(--font-data)', fontSize: 11,
               }}>
                 {name}
                 <button
@@ -206,7 +206,7 @@ export default function FileAccessSettings() {
         >
           Continue without files (this session)
         </button>
-        <div style={{ marginTop: 6, fontSize: 11, color: 'var(--color-n400)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+        <div style={{ marginTop: 6, fontSize: 11, color: 'var(--color-n400)', fontFamily: 'var(--font-data)' }}>
           Hides the access prompt on H3RO until you grant again. You can still attach in the type box.
         </div>
       </Field>
@@ -220,7 +220,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <div style={{
         fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase',
         color: 'var(--text-muted)', marginBottom: 8,
-        fontFamily: 'var(--font-barlow-condensed), sans-serif',
+        fontFamily: 'var(--font-label)',
       }}>
         {label}
       </div>
@@ -234,9 +234,9 @@ const btnPrimary: React.CSSProperties = {
   background: 'var(--color-arc-cyan)',
   color: 'var(--color-ink)',
   border: 'none',
-  borderRadius: 6,
+  borderRadius: 'var(--r-ctl)',
   cursor: 'pointer',
-  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 700,
   fontSize: 12,
   letterSpacing: '0.04em',
@@ -247,8 +247,8 @@ const btnSecondary: React.CSSProperties = {
   background: 'transparent',
   color: 'var(--color-ink)',
   border: '1px solid var(--border)',
-  borderRadius: 6,
+  borderRadius: 'var(--r-ctl)',
   cursor: 'pointer',
-  fontFamily: 'var(--font-ibm-plex-mono), monospace',
+  fontFamily: 'var(--font-data)',
   fontSize: 11,
 }

@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
-import { Barlow_Condensed, Barlow, IBM_Plex_Mono, IBM_Plex_Serif, Archivo, Archivo_Black } from 'next/font/google'
+import { Barlow_Condensed, Barlow, IBM_Plex_Mono } from 'next/font/google'
 import '../styles/globals.css'
 import { ThemeProvider } from '@/lib/theme'
 // Phase 2 §3.6 — AuthProvider lives in (app)/layout.tsx, NOT root.
 // Marketing routes ((marketing)/) skip the auth hydration cycle entirely.
 
-// ─── Legacy fonts (Phase 6 will remove Barlow stack) ─────────────────────────
+// ─── Type system: two superfamilies, three roles ─────────────────────────────
+// Barlow Condensed  → instrument lettering: legends, headings, large numerals (--font-label)
+// Barlow            → text: UI copy, brief lines, H3RO's answers               (--font-ui)
+// IBM Plex Mono     → data: dates, counts, ids, source tags, receipts          (--font-data)
+// Barlow's lineage is road signage and gauge lettering; Plex Mono's is the typewriter. Both are
+// open-licensed (SIL OFL). Six families used to load here (Archivo, Archivo Black and Plex Serif
+// are gone): the mix, not any one face, was what made the UI read as unrelated parts.
+// The semantic names (--font-label/--font-ui/--font-data) are defined in styles/globals.css.
 const barlowCondensed = Barlow_Condensed({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-barlow-condensed',
   display: 'swap',
 })
@@ -22,31 +29,8 @@ const barlow = Barlow({
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500'],
   variable: '--font-ibm-plex-mono',
-  display: 'swap',
-})
-
-// ─── H3ROS Design Language v1.2 type stack ───────────────────────────────────
-const archivo = Archivo({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-archivo',
-  display: 'swap',
-})
-
-const archivoBlack = Archivo_Black({
-  subsets: ['latin'],
-  weight: ['400'], // Archivo Black is a single-weight family
-  variable: '--font-archivo-black',
-  display: 'swap',
-})
-
-const plexSerif = IBM_Plex_Serif({
-  subsets: ['latin'],
-  weight: ['500'],
-  style: ['normal', 'italic'],
-  variable: '--font-plex-serif',
   display: 'swap',
 })
 
@@ -59,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${barlow.variable} ${ibmPlexMono.variable} ${archivo.variable} ${archivoBlack.variable} ${plexSerif.variable}`}
+      className={`${barlowCondensed.variable} ${barlow.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning
     >
       <body>
