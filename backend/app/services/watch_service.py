@@ -342,6 +342,11 @@ async def run_watch_check_cycle(*, force: bool = False) -> list[dict]:
                 "SELECT * FROM watches WHERE cancelled_at IS NULL ORDER BY created_at ASC"
             )
         else:
+            # asyncpg types this parameter as timestamptz and refuses a string for it, so on Postgres the
+            # old `cutoff.isoformat()` made EVERY background tick fail ("expected a datetime ... got
+            # 'str'") and watches only ever ran when forced by hand. SQLite has no datetime type and
+            # compares text, so it still gets the ISO string. (asyncpg connections have .transaction.)
+            cutoff_param = cutoff if getattr(conn, "transaction", None) is not None else cutoff.isoformat()
             rows = await conn.fetch(
                 """
                 SELECT * FROM watches
@@ -350,7 +355,7 @@ async def run_watch_check_cycle(*, force: bool = False) -> list[dict]:
                 ORDER BY CASE WHEN last_checked_at IS NULL THEN 0 ELSE 1 END,
                          last_checked_at ASC
                 """,
-                cutoff.isoformat(),
+                cutoff_param,
             )
 
     results = []
