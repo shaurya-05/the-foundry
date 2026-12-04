@@ -105,7 +105,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
       >
         <span
           style={{
-            fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 700,
             fontSize: 13,
             letterSpacing: '0.10em',
@@ -125,7 +125,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                 padding: 0,
                 cursor: 'pointer',
                 color: 'var(--color-ink)',
-                fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontWeight: 700,
                 fontSize: 11,
                 letterSpacing: '0.06em',
@@ -166,8 +166,8 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
           <div style={{ padding: 32, textAlign: 'center' }}>
             <EyebrowLabel keyword="NO SIGNALS" color="var(--color-n400)" style={{ marginBottom: 8 }} />
             <p style={{
-              fontFamily: 'var(--font-plex-serif), serif',
-              fontStyle: 'italic',
+              fontFamily: 'var(--font-ui)',
+              fontStyle: 'normal',
               fontWeight: 500,
               fontSize: 14,
               color: 'var(--color-n600)',
@@ -204,7 +204,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontFamily: 'var(--font-plex-mono), monospace',
+                    fontFamily: 'var(--font-data)',
                     fontSize: 12,
                     color: '#C47A1A',
                     flexShrink: 0,
@@ -215,7 +215,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
-                    fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                    fontFamily: 'var(--font-ui)',
                     fontWeight: 700,
                     fontSize: 13,
                     color: 'var(--color-ink)',
@@ -224,8 +224,8 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                     Watch · {w.query}
                   </div>
                   <div style={{
-                    fontFamily: 'var(--font-plex-serif), serif',
-                    fontStyle: 'italic',
+                    fontFamily: 'var(--font-ui)',
+                    fontStyle: 'normal',
                     fontWeight: 500,
                     fontSize: 12,
                     color: 'var(--color-n600)',
@@ -235,7 +235,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                   </div>
                   {w.notice_at && (
                     <div style={{
-                      fontFamily: 'var(--font-plex-mono), monospace',
+                      fontFamily: 'var(--font-data)',
                       fontWeight: 500,
                       fontSize: 10,
                       color: 'var(--color-n400)',
@@ -296,7 +296,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontFamily: 'var(--font-plex-mono), monospace',
+                      fontFamily: 'var(--font-data)',
                       fontSize: 12,
                       color: 'var(--color-arc-cyan-deep)',
                       flexShrink: 0,
@@ -307,7 +307,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{
-                      fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                      fontFamily: 'var(--font-ui)',
                       fontWeight: n.read ? 400 : 700,
                       fontSize: 13,
                       color: 'var(--color-ink)',
@@ -317,8 +317,8 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                     </div>
                     {n.body && (
                       <div style={{
-                        fontFamily: 'var(--font-plex-serif), serif',
-                        fontStyle: 'italic',
+                        fontFamily: 'var(--font-ui)',
+                        fontStyle: 'normal',
                         fontWeight: 500,
                         fontSize: 12,
                         color: 'var(--color-n600)',
@@ -330,7 +330,7 @@ export default function ForgeSignals({ onClose, onUnreadChange, onWatchNoticeCha
                       </div>
                     )}
                     <div style={{
-                      fontFamily: 'var(--font-plex-mono), monospace',
+                      fontFamily: 'var(--font-data)',
                       fontWeight: 500,
                       fontSize: 10,
                       color: 'var(--color-n400)',

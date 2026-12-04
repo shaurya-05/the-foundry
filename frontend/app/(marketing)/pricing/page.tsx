@@ -77,27 +77,27 @@ export default function PricingPage() {
     <div style={{
       minHeight: '100vh', background: 'var(--bg, #F4F5F7)',
       padding: 'clamp(40px, 6vw, 60px) clamp(16px, 4vw, 24px)',
-      fontFamily: 'var(--font-barlow)',
+      fontFamily: 'var(--font-ui)',
     }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <h1 style={{
-            fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700,
+            fontFamily: 'var(--font-label)', fontWeight: 700,
             fontSize: 'clamp(28px, 6vw, 36px)',
             letterSpacing: '0.06em', textTransform: 'uppercase',
             color: 'var(--text-primary, #0A0C12)', marginBottom: 8,
           }}>
             Pricing
           </h1>
-          <p style={{ color: 'var(--text-muted, #6B7280)', fontSize: 15, fontFamily: 'var(--font-ibm-plex-mono)' }}>
+          <p style={{ color: 'var(--text-muted, #6B7280)', fontSize: 15, fontFamily: 'var(--font-data)' }}>
             From idea to launch. Pick your forge.
           </p>
 
           {/* Billing toggle */}
           <div style={{
             display: 'inline-flex', gap: 0, marginTop: 24,
-            border: '1px solid var(--border, rgba(0,0,0,0.07))', borderRadius: 8, overflow: 'hidden',
+            border: '1px solid var(--border, rgba(0,0,0,0.07))', borderRadius: 'var(--r-ctl)', overflow: 'hidden',
           }}>
             {['Monthly', 'Annual'].map((label, i) => (
               <button
@@ -107,7 +107,7 @@ export default function PricingPage() {
                   padding: '8px 20px', border: 'none', cursor: 'pointer',
                   background: (i === 0 ? !annual : annual) ? 'var(--color-ink)' : 'var(--bg-surface, #fff)',
                   color: (i === 0 ? !annual : annual) ? '#fff' : 'var(--text-muted, #6B7280)',
-                  fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+                  fontFamily: 'var(--font-label)', fontWeight: 600,
                   fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase',
                 }}
               >
@@ -125,14 +125,14 @@ export default function PricingPage() {
               <div key={plan.id} style={{
                 background: 'var(--bg-surface, #fff)',
                 border: plan.recommended ? `2px solid ${plan.accent}` : '1px solid var(--border, rgba(0,0,0,0.07))',
-                borderRadius: 14, padding: 'clamp(20px, 4vw, 32px)', position: 'relative',
+                borderRadius: 'var(--r-panel)', padding: 'clamp(20px, 4vw, 32px)', position: 'relative',
                 boxShadow: plan.recommended ? `0 4px 24px ${plan.accent}20` : '0 2px 12px rgba(0,0,0,0.04)',
               }}>
                 {plan.recommended && (
                   <div style={{
                     position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                    background: plan.accent, color: '#fff', padding: '4px 14px', borderRadius: 20,
-                    fontSize: 10, fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+                    background: plan.accent, color: '#fff', padding: '4px 14px', borderRadius: 'var(--r-panel)',
+                    fontSize: 10, fontFamily: 'var(--font-label)', fontWeight: 600,
                     letterSpacing: '0.08em', textTransform: 'uppercase',
                   }}>
                     Recommended
@@ -140,7 +140,7 @@ export default function PricingPage() {
                 )}
 
                 <div style={{
-                  fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700,
+                  fontFamily: 'var(--font-label)', fontWeight: 700,
                   fontSize: 14, letterSpacing: '0.10em', textTransform: 'uppercase',
                   color: plan.accent, marginBottom: 4,
                 }}>
@@ -149,13 +149,13 @@ export default function PricingPage() {
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 4 }}>
                   <span style={{
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700,
+                    fontFamily: 'var(--font-label)', fontWeight: 700,
                     fontSize: 42, color: 'var(--text-primary, #0A0C12)',
                   }}>
                     ${price}
                   </span>
                   {price > 0 && (
-                    <span style={{ fontSize: 13, color: 'var(--text-muted, #6B7280)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-muted, #6B7280)', fontFamily: 'var(--font-data)' }}>
                       /{plan.perSeat ? 'seat/' : ''}mo
                     </span>
                   )}
@@ -163,7 +163,7 @@ export default function PricingPage() {
 
                 <p style={{
                   fontSize: 13, color: 'var(--text-muted, #6B7280)',
-                  fontFamily: 'var(--font-ibm-plex-mono)', marginBottom: 24,
+                  fontFamily: 'var(--font-data)', marginBottom: 24,
                 }}>
                   {plan.tagline}
                 </p>
@@ -171,13 +171,13 @@ export default function PricingPage() {
                 <button
                   onClick={() => router.push(plan.id === 'spark' ? '/login' : '/settings')}
                   style={{
-                    width: '100%', padding: '11px 20px', borderRadius: 8, cursor: 'pointer',
+                    width: '100%', padding: '11px 20px', borderRadius: 'var(--r-ctl)', cursor: 'pointer',
                     background: plan.recommended
                       ? `linear-gradient(135deg, ${plan.accent}, ${plan.accent}dd)`
                       : 'none',
                     color: plan.recommended ? '#fff' : plan.accent,
                     border: plan.recommended ? 'none' : `1px solid ${plan.accent}`,
-                    fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+                    fontFamily: 'var(--font-label)', fontWeight: 600,
                     fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase',
                     marginBottom: 24,
                   }}
@@ -189,7 +189,7 @@ export default function PricingPage() {
                   {plan.features.map((f, i) => (
                     <div key={i} style={{
                       display: 'flex', alignItems: 'center', gap: 8,
-                      fontSize: 13, color: 'var(--text-secondary, #374151)', fontFamily: 'var(--font-barlow)',
+                      fontSize: 13, color: 'var(--text-secondary, #374151)', fontFamily: 'var(--font-ui)',
                     }}>
                       <span style={{ color: plan.accent, fontSize: 14, fontWeight: 700 }}>+</span>
                       {f}
@@ -208,7 +208,7 @@ export default function PricingPage() {
             style={{
               background: 'none', border: 'none', cursor: 'pointer',
               color: 'var(--text-muted, #6B7280)', fontSize: 12,
-              fontFamily: 'var(--font-ibm-plex-mono)', textDecoration: 'underline',
+              fontFamily: 'var(--font-data)', textDecoration: 'underline',
             }}
           >
             Back to dashboard

@@ -34,8 +34,8 @@ export default function H3roMark({
         fontSize: size,
         lineHeight: 1,
         letterSpacing: '0.06em',
-        fontFamily: 'var(--font-archivo-black), var(--font-archivo), system-ui, sans-serif',
-        fontWeight: 400,
+        fontFamily: 'var(--font-label)', fontWeight: 700,
+        
         color: 'var(--color-ink)',
         ...style,
       }}

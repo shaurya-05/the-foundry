@@ -80,7 +80,7 @@ export default function DashboardClient() {
       flexDirection: 'column',
       flex: 1,
       minHeight: 0,
-      fontFamily: 'var(--font-archivo)',
+      fontFamily: 'var(--font-ui)',
     }}>
       {/* Tabs */}
       <div style={{
@@ -117,7 +117,7 @@ export default function DashboardClient() {
         >
           <div style={{ marginBottom: 4 }}>
             <div style={{
-              fontFamily: 'var(--font-ibm-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontSize: 10,
               color: 'var(--color-n400)',
               letterSpacing: '0.14em',
@@ -127,7 +127,7 @@ export default function DashboardClient() {
               Command center
             </div>
             <h1 style={{
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 'clamp(1.6rem, 2.4vw, 2rem)',
               fontWeight: 700,
               letterSpacing: '-0.02em',
@@ -155,7 +155,7 @@ export default function DashboardClient() {
             ].map(s => (
               <div key={s.label} className="bay-panel" style={{ padding: '14px 16px' }}>
                 <div style={{
-                  fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontSize: 9,
                   color: 'var(--color-n400)',
                   letterSpacing: '0.12em',
@@ -177,7 +177,7 @@ export default function DashboardClient() {
           <div className="command-center-grid">
             <div className="bay-panel" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{
-                fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                fontFamily: 'var(--font-data)',
                 fontSize: 9,
                 color: 'var(--color-n400)',
                 letterSpacing: '0.12em',
@@ -195,11 +195,11 @@ export default function DashboardClient() {
                     padding: '9px 12px',
                     border: '1px solid var(--border)',
                     background: 'rgba(255,255,255,0.35)',
-                    fontFamily: 'var(--font-archivo)',
+                    fontFamily: 'var(--font-ui)',
                     fontSize: 13,
                     color: 'var(--color-ink)',
                     outline: 'none',
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-panel)',
                   }}
                 />
                 <button
@@ -216,7 +216,7 @@ export default function DashboardClient() {
                 {loading ? (
                   <div style={{ color: 'var(--color-n400)', fontSize: 12 }}>Loading…</div>
                 ) : openTasks.length === 0 ? (
-                  <div style={{ color: 'var(--color-n400)', fontFamily: 'var(--font-ibm-plex-mono), monospace', fontSize: 11 }}>
+                  <div style={{ color: 'var(--color-n400)', fontFamily: 'var(--font-data)', fontSize: 11 }}>
                     No open tasks — ask H3RO what to prioritize.
                   </div>
                 ) : openTasks.slice(0, 8).map(t => (
@@ -237,7 +237,7 @@ export default function DashboardClient() {
                         width: 16,
                         height: 16,
                         border: '1.5px solid var(--color-n300)',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-ctl)',
                         background: 'transparent',
                         cursor: 'pointer',
                         flexShrink: 0,
@@ -245,7 +245,7 @@ export default function DashboardClient() {
                     />
                     <div style={{ flex: 1, fontSize: 13, color: 'var(--color-ink)', lineHeight: 1.4 }}>{t.title}</div>
                     <div style={{
-                      fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                      fontFamily: 'var(--font-data)',
                       fontSize: 9,
                       color: 'var(--color-n400)',
                       textTransform: 'uppercase',
@@ -259,7 +259,7 @@ export default function DashboardClient() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="bay-panel" style={{ padding: '16px 18px', flex: 1 }}>
                 <div style={{
-                  fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontSize: 9,
                   color: 'var(--color-n400)',
                   letterSpacing: '0.12em',
@@ -275,7 +275,7 @@ export default function DashboardClient() {
                         width: 3,
                         minHeight: 14,
                         background: 'var(--color-arc-cyan)',
-                        borderRadius: 2,
+                        borderRadius: 'var(--r-ctl)',
                         flexShrink: 0,
                         marginTop: 3,
                         opacity: 0.85,
@@ -283,7 +283,7 @@ export default function DashboardClient() {
                       <div>
                         <div style={{ fontSize: 12, color: 'var(--color-ink)', lineHeight: 1.4 }}>{ev.title}</div>
                         <div style={{
-                          fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                          fontFamily: 'var(--font-data)',
                           fontSize: 9,
                           color: 'var(--color-n400)',
                           marginTop: 2,
@@ -296,7 +296,7 @@ export default function DashboardClient() {
 
               <div className="bay-panel" style={{ padding: '14px 16px' }}>
                 <div style={{
-                  fontFamily: 'var(--font-ibm-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontSize: 9,
                   color: 'var(--color-n400)',
                   letterSpacing: '0.12em',
@@ -342,9 +342,9 @@ function TabButton({
         background: active ? 'var(--color-arc-soft)' : 'transparent',
         border: '1px solid',
         borderColor: active ? 'var(--border-accent, var(--border))' : 'var(--border)',
-        borderRadius: 10,
+        borderRadius: 'var(--r-panel)',
         cursor: 'pointer',
-        fontFamily: 'var(--font-archivo)',
+        fontFamily: 'var(--font-ui)',
         fontWeight: 700,
         fontSize: 12,
         letterSpacing: '0.08em',

@@ -22,7 +22,7 @@ export default function AlwaysListeningSettings() {
 
   if (!supported) {
     return (
-      <div style={{ padding: '4px 0 8px', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-archivo)', lineHeight: 1.45 }}>
+      <div style={{ padding: '4px 0 8px', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ui)', lineHeight: 1.45 }}>
         Always listening needs Web Speech recognition in this browser. Push-to-talk and typing still work.
       </div>
     )
@@ -30,7 +30,7 @@ export default function AlwaysListeningSettings() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-archivo)', lineHeight: 1.45, maxWidth: 560 }}>
+      <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ui)', lineHeight: 1.45, maxWidth: 560 }}>
         Keep the microphone open and only send a turn after you say “Hey H3RO” or “Hey hero”.
         Off by default. When on, the orb shows an amber <strong>mic hot</strong> state so you always know audio is being captured.
         Saying the wake word while H3RO is speaking can interrupt the reply — works best with headphones so the mic isn’t fighting the speakers.
@@ -40,7 +40,7 @@ export default function AlwaysListeningSettings() {
         alignItems: 'center',
         gap: 10,
         cursor: 'pointer',
-        fontFamily: 'var(--font-ibm-plex-mono)',
+        fontFamily: 'var(--font-data)',
         fontSize: 12,
         letterSpacing: '0.04em',
         color: 'var(--text-primary)',

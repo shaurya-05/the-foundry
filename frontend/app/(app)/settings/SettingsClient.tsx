@@ -165,14 +165,14 @@ export default function SettingsClient() {
       {/* Page header */}
       <div style={{ marginBottom: 28 }}>
         <h1 style={{
-          fontFamily: 'var(--font-barlow-condensed)',
+          fontFamily: 'var(--font-label)',
           fontWeight: 700, fontSize: 24,
           letterSpacing: '0.08em', textTransform: 'uppercase',
           color: 'var(--text-primary)', margin: 0,
         }}>
           Settings
         </h1>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
           Manage your profile, H3RO voice and file access, workspace, and privacy
         </p>
       </div>
@@ -189,14 +189,14 @@ export default function SettingsClient() {
         }}
       >
         <div>
-          <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
+          <div style={{ fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
             Connections
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)', marginTop: 2 }}>
             Authorize GitHub, Linear, Notion — feed the workspace graph
           </div>
         </div>
-        <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 12, color: 'var(--text-muted)' }}>→</span>
+        <span style={{ fontFamily: 'var(--font-data)', fontSize: 12, color: 'var(--text-muted)' }}>→</span>
       </button>
 
       {/* ─── H3RO file access ────────────────────────────────────────── */}
@@ -224,10 +224,10 @@ export default function SettingsClient() {
         {/* Avatar preview */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
           <div style={{
-            width: 52, height: 52, borderRadius: 12,
+            width: 52, height: 52, borderRadius: 'var(--r-panel)',
             background: avatarColor,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-barlow-condensed)',
+            fontFamily: 'var(--font-label)',
             fontWeight: 700, fontSize: 18, color: '#fff',
             letterSpacing: '0.04em',
             flexShrink: 0,
@@ -235,18 +235,18 @@ export default function SettingsClient() {
             {initials}
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
               {user.display_name}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
               {user.email}
             </div>
             <div style={{
               display: 'inline-block', marginTop: 4,
-              padding: '2px 8px', borderRadius: 4,
+              padding: '2px 8px', borderRadius: 'var(--r-ctl)',
               background: 'rgba(232,35,31,0.08)',
               color: 'var(--color-ink)', fontSize: 10,
-              fontFamily: 'var(--font-barlow-condensed)', letterSpacing: '0.08em', textTransform: 'uppercase',
+              fontFamily: 'var(--font-label)', letterSpacing: '0.08em', textTransform: 'uppercase',
             }}>
               {user.role}
             </div>
@@ -279,7 +279,7 @@ export default function SettingsClient() {
                 key={c}
                 onClick={() => setAvatarColor(c)}
                 style={{
-                  width: 28, height: 28, borderRadius: 7,
+                  width: 28, height: 28, borderRadius: 'var(--r-ctl)',
                   background: c, border: 'none', cursor: 'pointer',
                   outline: avatarColor === c ? `3px solid ${c}` : 'none',
                   outlineOffset: 2,
@@ -309,7 +309,7 @@ export default function SettingsClient() {
         <Field label={`Members (${user.members_count})`}>
           <div style={{
             border: '1px solid var(--border)',
-            borderRadius: 8,
+            borderRadius: 'var(--r-ctl)',
             overflow: 'hidden',
           }}>
             {user.members.map((m, i) => (
@@ -320,20 +320,20 @@ export default function SettingsClient() {
                 background: 'rgba(255,255,255,0.10)',
               }}>
                 <div style={{
-                  width: 28, height: 28, borderRadius: 7,
+                  width: 28, height: 28, borderRadius: 'var(--r-ctl)',
                   background: m.avatar_color || 'var(--color-ink)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 11, fontWeight: 700, color: '#fff',
-                  fontFamily: 'var(--font-barlow-condensed)',
+                  fontFamily: 'var(--font-label)',
                   flexShrink: 0,
                 }}>
                   {(m.display_name || m.email).split(/[\s@]/)[0]?.[0]?.toUpperCase()}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
                     {m.display_name}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {m.email}
                   </div>
                 </div>
@@ -343,9 +343,9 @@ export default function SettingsClient() {
                       value={m.role}
                       onChange={e => handleRoleChange(m.user_id, e.target.value)}
                       style={{
-                        padding: '2px 4px', borderRadius: 4, fontSize: 10,
+                        padding: '2px 4px', borderRadius: 'var(--r-ctl)', fontSize: 10,
                         border: '1px solid var(--border)', background: 'rgba(255,255,255,0.22)',
-                        fontFamily: 'var(--font-barlow-condensed)', letterSpacing: '0.07em',
+                        fontFamily: 'var(--font-label)', letterSpacing: '0.07em',
                         textTransform: 'uppercase', color: 'var(--text-muted)', cursor: 'pointer',
                       }}
                     >
@@ -367,11 +367,11 @@ export default function SettingsClient() {
                   </div>
                 ) : (
                   <span style={{
-                    padding: '2px 7px', borderRadius: 4,
+                    padding: '2px 7px', borderRadius: 'var(--r-ctl)',
                     background: m.role === 'owner' ? 'rgba(232,35,31,0.08)' : 'rgba(0,0,0,0.05)',
                     color: m.role === 'owner' ? 'var(--color-ink)' : 'var(--text-muted)',
                     fontSize: 10,
-                    fontFamily: 'var(--font-barlow-condensed)', letterSpacing: '0.07em', textTransform: 'uppercase',
+                    fontFamily: 'var(--font-label)', letterSpacing: '0.07em', textTransform: 'uppercase',
                   }}>
                     {m.role}
                   </span>
@@ -395,9 +395,9 @@ export default function SettingsClient() {
               value={inviteRole}
               onChange={e => setInviteRole(e.target.value)}
               style={{
-                padding: '8px 6px', borderRadius: 7, fontSize: 12,
+                padding: '8px 6px', borderRadius: 'var(--r-ctl)', fontSize: 12,
                 border: '1px solid var(--border)', background: 'rgba(255,255,255,0.22)',
-                fontFamily: 'var(--font-barlow-condensed)', textTransform: 'uppercase',
+                fontFamily: 'var(--font-label)', textTransform: 'uppercase',
                 letterSpacing: '0.06em', color: '#374151',
               }}
             >
@@ -418,15 +418,15 @@ export default function SettingsClient() {
               marginTop: 8, padding: '8px 12px',
               background: 'rgba(22,163,74,0.06)',
               border: '1px solid rgba(22,163,74,0.2)',
-              borderRadius: 7, fontSize: 11,
-              fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--color-n600)',
+              borderRadius: 'var(--r-ctl)', fontSize: 11,
+              fontFamily: 'var(--font-data)', color: 'var(--color-n600)',
             }}>
               Invite link (share this):<br />
               <span style={{ wordBreak: 'break-all', userSelect: 'all' }}>{inviteLink}</span>
             </div>
           )}
           {inviteErr && (
-            <div style={{ marginTop: 8, fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+            <div style={{ marginTop: 8, fontSize: 12, color: 'var(--color-ink)', fontFamily: 'var(--font-data)' }}>
               {inviteErr}
             </div>
           )}
@@ -446,7 +446,7 @@ export default function SettingsClient() {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '10px 14px',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-ctl)',
                   border: `1px solid ${defaultVis === opt.value ? 'var(--color-n600)' : 'var(--border)'}`,
                   background: defaultVis === opt.value ? 'var(--color-arc-soft)' : 'rgba(255,255,255,0.18)',
                   cursor: 'pointer',
@@ -462,10 +462,10 @@ export default function SettingsClient() {
                   style={{ accentColor: 'var(--color-n600)' }}
                 />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
                     {opt.label}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
                     {opt.desc}
                   </div>
                 </div>
@@ -486,7 +486,7 @@ export default function SettingsClient() {
             ].map(opt => (
               <label key={opt.key} style={{
                 display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
-                fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-barlow)',
+                fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-ui)',
               }}>
                 <input
                   type="checkbox"
@@ -514,7 +514,7 @@ export default function SettingsClient() {
       {/* ─── Data & Export ──────────────────────────────────────────── */}
       <Section title="Data & Export" accent="#374151">
         <Field label="Export Your Data">
-          <p style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', marginBottom: 10 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)', marginBottom: 10 }}>
             Download a copy of all your projects, tasks, knowledge items, and ideas as JSON.
           </p>
           <button
@@ -535,9 +535,9 @@ export default function SettingsClient() {
             }}
             style={{
               padding: '8px 18px', background: 'none',
-              border: '1px solid var(--border)', borderRadius: 7,
+              border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
               color: 'var(--text-secondary)', cursor: 'pointer',
-              fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+              fontFamily: 'var(--font-label)', fontWeight: 600,
               fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase',
             }}
           >
@@ -550,16 +550,16 @@ export default function SettingsClient() {
       <Section title="Danger Zone" accent="#DC2626">
         {!deleteConfirm ? (
           <div style={{ padding: '0 20px 16px' }}>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', marginBottom: 12 }}>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-data)', marginBottom: 12 }}>
               Permanently delete your account and all associated data.
             </p>
             <button
               onClick={() => setDeleteConfirm(true)}
               style={{
                 padding: '8px 18px', background: 'none',
-                border: '1px solid #DC2626', borderRadius: 7,
+                border: '1px solid #DC2626', borderRadius: 'var(--r-ctl)',
                 color: '#DC2626', cursor: 'pointer',
-                fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+                fontFamily: 'var(--font-label)', fontWeight: 600,
                 fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase',
               }}
             >
@@ -568,7 +568,7 @@ export default function SettingsClient() {
           </div>
         ) : (
           <div style={{ padding: '0 20px 16px' }}>
-            <p style={{ fontSize: 13, color: '#DC2626', fontFamily: 'var(--font-ibm-plex-mono)', marginBottom: 12, fontWeight: 600 }}>
+            <p style={{ fontSize: 13, color: '#DC2626', fontFamily: 'var(--font-data)', marginBottom: 12, fontWeight: 600 }}>
               Enter your password to confirm account deletion. This cannot be undone.
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -585,8 +585,8 @@ export default function SettingsClient() {
                 style={{
                   padding: '8px 18px',
                   background: deleting ? '#E5E7EB' : '#DC2626',
-                  color: '#FFF', border: 'none', borderRadius: 7, cursor: deleting ? 'not-allowed' : 'pointer',
-                  fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600,
+                  color: '#FFF', border: 'none', borderRadius: 'var(--r-ctl)', cursor: deleting ? 'not-allowed' : 'pointer',
+                  fontFamily: 'var(--font-label)', fontWeight: 600,
                   fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase',
                 }}
               >
@@ -596,16 +596,16 @@ export default function SettingsClient() {
                 onClick={() => { setDeleteConfirm(false); setDeletePassword(''); setDeleteErr('') }}
                 style={{
                   padding: '8px 14px', background: 'none',
-                  border: '1px solid var(--border)', borderRadius: 7,
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
                   color: '#6B7280', cursor: 'pointer',
-                  fontFamily: 'var(--font-barlow-condensed)', fontWeight: 600, fontSize: 12,
+                  fontFamily: 'var(--font-label)', fontWeight: 600, fontSize: 12,
                 }}
               >
                 Cancel
               </button>
             </div>
             {deleteErr && (
-              <div style={{ marginTop: 8, fontSize: 12, color: '#DC2626', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+              <div style={{ marginTop: 8, fontSize: 12, color: '#DC2626', fontFamily: 'var(--font-data)' }}>
                 {deleteErr}
               </div>
             )}
@@ -622,8 +622,8 @@ export default function SettingsClient() {
             padding: '10px 24px',
             background: saving ? '#E5E7EB' : 'linear-gradient(135deg, #141413 0%, #141413 100%)',
             color: saving ? '#9CA3AF' : '#fff',
-            border: 'none', borderRadius: 8, cursor: saving ? 'not-allowed' : 'pointer',
-            fontFamily: 'var(--font-barlow-condensed)',
+            border: 'none', borderRadius: 'var(--r-ctl)', cursor: saving ? 'not-allowed' : 'pointer',
+            fontFamily: 'var(--font-label)',
             fontWeight: 600, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
           }}
         >
@@ -637,8 +637,8 @@ export default function SettingsClient() {
             background: 'none',
             color: '#6B7280',
             border: '1px solid var(--border)',
-            borderRadius: 8, cursor: 'pointer',
-            fontFamily: 'var(--font-barlow-condensed)',
+            borderRadius: 'var(--r-ctl)', cursor: 'pointer',
+            fontFamily: 'var(--font-label)',
             fontWeight: 600, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
           }}
         >
@@ -722,23 +722,23 @@ function SubscriptionSection() {
       <div style={{ padding: '0 0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{
-            padding: '4px 12px', borderRadius: 6,
+            padding: '4px 12px', borderRadius: 'var(--r-ctl)',
             background: isPaid ? 'rgba(14,165,233,0.1)' : 'rgba(0,0,0,0.05)',
             color: isPaid ? '#0EA5E9' : 'var(--text-muted)',
-            fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-barlow-condensed)',
+            fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-label)',
             letterSpacing: '0.08em', textTransform: 'uppercase',
           }}>
             {planName}
           </span>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-data)' }}>
             {isPaid ? `$${(plan.price_monthly / 100).toFixed(0)}/mo` : 'Free'}
           </span>
         </div>
         {isEarlyAccess ? (
           <span style={{
-            padding: '6px 14px', borderRadius: 6,
+            padding: '6px 14px', borderRadius: 'var(--r-ctl)',
             background: 'rgba(45,204,114,0.1)', color: 'var(--color-n600)',
-            fontSize: 11, fontWeight: 700, fontFamily: 'var(--font-barlow-condensed)',
+            fontSize: 11, fontWeight: 700, fontFamily: 'var(--font-label)',
             letterSpacing: '0.08em', textTransform: 'uppercase',
           }}>
             All Features Unlocked
@@ -746,8 +746,8 @@ function SubscriptionSection() {
         ) : isPaid ? (
           <button onClick={handleManageBilling} style={{
             padding: '6px 14px', background: 'none', border: '1px solid var(--border)',
-            borderRadius: 6, cursor: 'pointer', fontSize: 11, fontWeight: 600,
-            fontFamily: 'var(--font-barlow-condensed)', letterSpacing: '0.06em',
+            borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+            fontFamily: 'var(--font-label)', letterSpacing: '0.06em',
             textTransform: 'uppercase', color: 'var(--text-secondary)',
           }}>
             Manage Billing
@@ -756,8 +756,8 @@ function SubscriptionSection() {
           <button onClick={() => handleUpgrade('pro', 'monthly')} disabled={!!upgrading} style={{
             padding: '6px 14px',
             background: upgrading ? '#E5E7EB' : 'linear-gradient(135deg, #0EA5E9, #0284C7)',
-            color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer',
-            fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-barlow-condensed)',
+            color: '#fff', border: 'none', borderRadius: 'var(--r-ctl)', cursor: 'pointer',
+            fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-label)',
             letterSpacing: '0.06em', textTransform: 'uppercase',
           }}>
             {upgrading ? '...' : 'Upgrade to Pro'}
@@ -776,22 +776,22 @@ function SubscriptionSection() {
             return (
               <div key={item.label}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontFamily: 'var(--font-barlow)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontFamily: 'var(--font-ui)' }}>
                     {item.label}
                   </span>
                   <span style={{
-                    fontSize: 11, fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontSize: 11, fontFamily: 'var(--font-data)',
                     color: isAtLimit ? '#DC2626' : isNearLimit ? '#F59E0B' : 'var(--text-muted)',
                   }}>
                     {item.used}{isUnlimited ? ' / ∞' : ` / ${item.limit}`}
                   </span>
                 </div>
                 <div style={{
-                  height: 6, borderRadius: 3, background: 'var(--border, rgba(0,0,0,0.08))',
+                  height: 6, borderRadius: 'var(--r-ctl)', background: 'var(--border, rgba(0,0,0,0.08))',
                   overflow: 'hidden',
                 }}>
                   <div style={{
-                    height: '100%', borderRadius: 3,
+                    height: '100%', borderRadius: 'var(--r-ctl)',
                     width: isUnlimited ? '0%' : `${pct}%`,
                     background: isAtLimit ? '#DC2626' : isNearLimit ? '#F59E0B' : '#0EA5E9',
                     transition: 'width 0.3s ease',
@@ -806,24 +806,24 @@ function SubscriptionSection() {
       {/* Upgrade CTA for free users */}
       {!isPaid && (
         <div style={{
-          padding: '12px 16px', borderRadius: 8,
+          padding: '12px 16px', borderRadius: 'var(--r-ctl)',
           background: 'linear-gradient(135deg, rgba(14,165,233,0.05), rgba(124,58,237,0.05))',
           border: '1px solid rgba(14,165,233,0.15)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           marginBottom: 8,
         }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-barlow)' }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
               Unlock unlimited projects & 500 COFOUND3R messages
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', marginTop: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-data)', marginTop: 2 }}>
               Pro plan — $16/mo or $12/mo billed annually
             </div>
           </div>
           <button onClick={() => window.location.href = '/pricing'} style={{
             padding: '8px 16px', background: 'linear-gradient(135deg, #0EA5E9, #0284C7)',
-            color: '#fff', border: 'none', borderRadius: 7, cursor: 'pointer',
-            fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-barlow-condensed)',
+            color: '#fff', border: 'none', borderRadius: 'var(--r-ctl)', cursor: 'pointer',
+            fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-label)',
             letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap',
           }}>
             See Plans
@@ -850,9 +850,9 @@ function Section({ title, accent, children }: { title: string; accent: string; c
         borderBottom: '1px solid var(--border)',
         display: 'flex', alignItems: 'center', gap: 8,
       }}>
-        <div style={{ width: 3, height: 14, borderRadius: 2, background: accent }} />
+        <div style={{ width: 3, height: 14, borderRadius: 'var(--r-ctl)', background: accent }} />
         <span style={{
-          fontFamily: 'var(--font-barlow-condensed)',
+          fontFamily: 'var(--font-label)',
           fontWeight: 700, fontSize: 12, letterSpacing: '0.10em',
           textTransform: 'uppercase', color: 'var(--text-primary)',
         }}>
@@ -871,7 +871,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div style={{ marginBottom: 18 }}>
       <div style={{
         fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase',
-        color: 'var(--text-muted)', fontFamily: 'var(--font-barlow-condensed)', marginBottom: 7,
+        color: 'var(--text-muted)', fontFamily: 'var(--font-label)', marginBottom: 7,
       }}>
         {label}
       </div>
@@ -885,10 +885,10 @@ const inputStyle: React.CSSProperties = {
   padding: '9px 12px',
   background: 'rgba(255,255,255,0.28)',
   border: '1px solid var(--border)',
-  borderRadius: 10,
+  borderRadius: 'var(--r-panel)',
   fontSize: 13,
   color: 'var(--text-primary)',
-  fontFamily: 'var(--font-barlow)',
+  fontFamily: 'var(--font-ui)',
   outline: 'none',
   boxSizing: 'border-box',
 }
@@ -898,9 +898,9 @@ const smallBtnStyle: React.CSSProperties = {
   background: '#0A0C12',
   color: '#FFFFFF',
   border: 'none',
-  borderRadius: 7,
+  borderRadius: 'var(--r-ctl)',
   cursor: 'pointer',
-  fontFamily: 'var(--font-barlow-condensed)',
+  fontFamily: 'var(--font-label)',
   fontWeight: 600, fontSize: 11, letterSpacing: '0.07em', textTransform: 'uppercase',
   flexShrink: 0,
   whiteSpace: 'nowrap',

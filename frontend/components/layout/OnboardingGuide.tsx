@@ -177,7 +177,7 @@ export default function OnboardingGuide() {
           <EyebrowLabel number={current.number} keyword={current.subtitle} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{
-              fontFamily: 'var(--font-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontWeight: 500,
               fontSize: 11,
               color: 'var(--color-n400)',
@@ -193,7 +193,7 @@ export default function OnboardingGuide() {
                 padding: 0,
                 color: 'var(--color-n600)',
                 cursor: 'pointer',
-                fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontWeight: 700,
                 fontSize: 11,
                 letterSpacing: '0.08em',
@@ -210,8 +210,8 @@ export default function OnboardingGuide() {
 
         {/* Title — Archivo Black, sentence case with period */}
         <h3 style={{
-          fontFamily: 'var(--font-archivo-black), sans-serif',
-          fontWeight: 400,
+          fontFamily: 'var(--font-label)', fontWeight: 700,
+          
           fontSize: 32,
           lineHeight: 1.1,
           letterSpacing: '-0.02em',
@@ -225,7 +225,7 @@ export default function OnboardingGuide() {
 
         {/* Description — editorial body */}
         <p style={{
-          fontFamily: 'var(--font-plex-serif), serif',
+          fontFamily: 'var(--font-ui)',
           fontWeight: 500,
           fontSize: 16,
           lineHeight: 1.55,
@@ -264,7 +264,7 @@ export default function OnboardingGuide() {
               >
                 <span aria-hidden="true" style={{
                   color: 'var(--color-arc-cyan-deep)',
-                  fontFamily: 'var(--font-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontWeight: 500,
                   fontSize: 12,
                   lineHeight: 1.5,
@@ -273,7 +273,7 @@ export default function OnboardingGuide() {
                   —
                 </span>
                 <span style={{
-                  fontFamily: 'var(--font-plex-mono), monospace',
+                  fontFamily: 'var(--font-data)',
                   fontWeight: 500,
                   fontSize: 12,
                   lineHeight: 1.5,

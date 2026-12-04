@@ -917,13 +917,13 @@ export default function H3roVoiceStage() {
       }}>
         <div>
           <div style={{
-            fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 15,
+            fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 15,
             letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-ink)',
           }}>
             <H3roMark size={15} />
           </div>
           <div style={{
-            fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--color-n400)',
+            fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--color-n400)',
             letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: 2,
           }}>
             Collaborating cofound3r · remembers prior chats · pronounced hero
@@ -959,8 +959,8 @@ export default function H3roVoiceStage() {
               else clearSession()
             }}
             style={{
-              fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, padding: '5px 8px',
-              borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--color-ink)',
+              fontFamily: 'var(--font-data)', fontSize: 11, padding: '5px 8px',
+              borderRadius: 'var(--r-ctl)', border: '1px solid var(--border)', background: 'transparent', color: 'var(--color-ink)',
             }}
           >
             <option value="">New conversation</option>
@@ -974,12 +974,12 @@ export default function H3roVoiceStage() {
 
       {filesOpen && (
         <div className="liquid-glass-strong" style={{
-          padding: '16px 18px', borderRadius: 14, flexShrink: 0,
+          padding: '16px 18px', borderRadius: 'var(--r-panel)', flexShrink: 0,
         }}>
-          <div style={{ fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 14, marginBottom: 4 }}>
+          <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14, marginBottom: 4 }}>
             How should H3RO access your files?
           </div>
-          <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n600)', marginBottom: 14, maxWidth: 720, lineHeight: 1.45 }}>
+          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)', marginBottom: 14, maxWidth: 720, lineHeight: 1.45 }}>
             Browsers require you to grant access. Choose one — change anytime here or in Settings → H3RO file access.
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
@@ -1018,12 +1018,12 @@ export default function H3roVoiceStage() {
           {hasAccess && (
             <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               {folderConnected && (
-                <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, color: 'var(--color-arc-cyan)' }}>
+                <span style={{ fontFamily: 'var(--font-data)', fontSize: 11, color: 'var(--color-arc-cyan)' }}>
                   ● Full access · {folderName}
                 </span>
               )}
               {grantedFiles.length > 0 && (
-                <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, color: 'var(--color-arc-cyan)' }}>
+                <span style={{ fontFamily: 'var(--font-data)', fontSize: 11, color: 'var(--color-arc-cyan)' }}>
                   ● {grantedFiles.length} selected file{grantedFiles.length === 1 ? '' : 's'}
                 </span>
               )}
@@ -1035,8 +1035,8 @@ export default function H3roVoiceStage() {
               {grantedFiles.map(name => (
                 <span key={name} style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px',
-                  borderRadius: 8, border: '1px solid var(--border)',
-                  fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11,
+                  borderRadius: 'var(--r-ctl)', border: '1px solid var(--border)',
+                  fontFamily: 'var(--font-data)', fontSize: 11,
                 }}>
                   {name}
                   <button
@@ -1055,31 +1055,31 @@ export default function H3roVoiceStage() {
 
       {memoryConfirm && (
         <div className="liquid-glass-strong" style={{
-          padding: '14px 16px', borderRadius: 14, flexShrink: 0,
+          padding: '14px 16px', borderRadius: 'var(--r-panel)', flexShrink: 0,
           border: '1px solid var(--color-arc-cyan)',
         }}>
-          <div style={{ fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
+          <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
             Save to durable memory?
           </div>
           <div style={{
-            fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n600)',
+            fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)',
             marginBottom: 10, lineHeight: 1.45,
           }}>
             {memoryConfirm.text}
-            <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, opacity: 0.7 }}>
+            <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-data)', fontSize: 10, opacity: 0.7 }}>
               source · {memoryConfirm.source}
             </span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => confirmMemoryWrite(true)} style={{
               background: 'var(--color-arc-cyan)', color: 'var(--color-ink)', border: 'none',
-              padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: 12,
+              padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontWeight: 700, fontSize: 12,
             }}>
               Save
             </button>
             <button type="button" onClick={() => confirmMemoryWrite(false)} style={{
               background: 'transparent', border: '1px solid var(--border)',
-              padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+              padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontSize: 12,
             }}>
               Skip
             </button>
@@ -1089,18 +1089,18 @@ export default function H3roVoiceStage() {
 
       {systemActionConfirm && (
         <div className="liquid-glass-strong" style={{
-          padding: '14px 16px', borderRadius: 14, flexShrink: 0,
+          padding: '14px 16px', borderRadius: 'var(--r-panel)', flexShrink: 0,
           border: '1px solid #C47A1A',
         }}>
-          <div style={{ fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
+          <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
             H3RO wants to run a system action
           </div>
           <div style={{
-            fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n600)',
+            fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)',
             marginBottom: 10, lineHeight: 1.45,
           }}>
             {systemActionConfirm.description}
-            <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, opacity: 0.7 }}>
+            <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-data)', fontSize: 10, opacity: 0.7 }}>
               {systemActionConfirm.action}
               {systemActionConfirm.target ? ` · ${systemActionConfirm.target}` : ''}
             </span>
@@ -1108,13 +1108,13 @@ export default function H3roVoiceStage() {
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => confirmSystemAction(true)} style={{
               background: '#C47A1A', color: '#fff', border: 'none',
-              padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: 12,
+              padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontWeight: 700, fontSize: 12,
             }}>
               Allow
             </button>
             <button type="button" onClick={() => confirmSystemAction(false)} style={{
               background: 'transparent', border: '1px solid var(--border)',
-              padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+              padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontSize: 12,
             }}>
               Deny
             </button>
@@ -1134,13 +1134,11 @@ export default function H3roVoiceStage() {
         <div
           className="liquid-glass-strong"
           style={{
-            borderRadius: 18,
+            borderRadius: 'var(--r-panel)',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
             minHeight: 0,
-            background:
-              'radial-gradient(ellipse 80% 55% at 50% 40%, rgba(159,222,250,0.16) 0%, transparent 58%), var(--glass-bg, rgba(255,255,255,0.06))',
           }}
         >
           <div style={{
@@ -1163,7 +1161,7 @@ export default function H3roVoiceStage() {
             />
             <div style={{
               marginTop: 18,
-              fontFamily: 'var(--font-ibm-plex-mono)',
+              fontFamily: 'var(--font-data)',
               fontSize: 12,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
@@ -1174,9 +1172,9 @@ export default function H3roVoiceStage() {
             {(interim || (!hasResults && (voiceState === 'idle' || voiceState === 'hot'))) && (
               <div style={{
                 marginTop: 12, maxWidth: 320, textAlign: 'center',
-                fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.5,
+                fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.5,
                 color: interim ? 'var(--color-ink)' : 'var(--color-n600)',
-                fontStyle: interim ? 'normal' : 'italic',
+                fontStyle: 'normal',
               }}>
                 {interim
                   || (voiceState === 'hot'
@@ -1191,9 +1189,9 @@ export default function H3roVoiceStage() {
                     key={s}
                     onClick={() => ask(s)}
                     style={{
-                      padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border)',
+                      padding: '9px 12px', borderRadius: 'var(--r-panel)', border: '1px solid var(--border)',
                       background: 'rgba(255,255,255,0.08)', cursor: 'pointer', textAlign: 'left',
-                      fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-ink)',
                     }}
                   >
                     <span style={{ color: 'var(--color-arc-cyan)', marginRight: 6 }}>→</span>
@@ -1203,12 +1201,12 @@ export default function H3roVoiceStage() {
               </div>
             )}
             {error && (
-              <div style={{ marginTop: 12, color: 'var(--color-signal)', fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, textAlign: 'center' }}>
+              <div style={{ marginTop: 12, color: 'var(--color-signal)', fontFamily: 'var(--font-data)', fontSize: 11, textAlign: 'center' }}>
                 {error}
               </div>
             )}
             {!speechOk && (
-              <div style={{ marginTop: 8, fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-n600)' }}>
+              <div style={{ marginTop: 8, fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-n600)' }}>
                 Voice unavailable — type below
               </div>
             )}
@@ -1224,8 +1222,8 @@ export default function H3roVoiceStage() {
                 {attachments.map(a => (
                   <span key={a.id} style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px',
-                    borderRadius: 8, border: '1px solid var(--border)',
-                    fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-ink)',
+                    borderRadius: 'var(--r-ctl)', border: '1px solid var(--border)',
+                    fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-ink)',
                     background: 'rgba(255,255,255,0.08)',
                   }}>
                     {a.kind === 'image' ? '🖼' : '📄'} {a.name}
@@ -1240,7 +1238,7 @@ export default function H3roVoiceStage() {
             <div style={{
               display: 'flex', gap: 8, alignItems: 'flex-end',
               background: 'rgba(255,255,255,0.1)', border: '1px solid var(--border)',
-              borderRadius: 12, padding: '8px 10px',
+              borderRadius: 'var(--r-panel)', padding: '8px 10px',
             }}>
               <input
                 ref={attachInputRef}
@@ -1255,7 +1253,7 @@ export default function H3roVoiceStage() {
                 onClick={() => attachInputRef.current?.click()}
                 title="Attach files or screenshots"
                 style={{
-                  background: 'none', border: '1px solid var(--border)', borderRadius: 8,
+                  background: 'none', border: '1px solid var(--border)', borderRadius: 'var(--r-ctl)',
                   width: 32, height: 32, cursor: 'pointer', color: 'var(--color-n600)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}
@@ -1282,7 +1280,7 @@ export default function H3roVoiceStage() {
                 rows={1}
                 style={{
                   flex: 1, border: 'none', background: 'transparent', resize: 'none',
-                  fontFamily: 'var(--font-archivo)', fontSize: 13, color: 'var(--color-ink)',
+                  fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-ink)',
                   outline: 'none', minHeight: 28,
                 }}
               />
@@ -1307,7 +1305,7 @@ export default function H3roVoiceStage() {
         <div
           className="liquid-glass-strong"
           style={{
-            borderRadius: 18,
+            borderRadius: 'var(--r-panel)',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
@@ -1323,23 +1321,15 @@ export default function H3roVoiceStage() {
             gap: 10,
             flexShrink: 0,
           }}>
-            <div style={{
-              fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, letterSpacing: '0.1em',
-              textTransform: 'uppercase', color: 'var(--color-n600)',
-            }}>
-              Results
-            </div>
+            <div className="legend">Results</div>
             {(status || pendingTool) && (
               <div style={{
                 marginLeft: 'auto',
-                fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10,
+                fontFamily: 'var(--font-data)', fontSize: 10,
                 color: 'var(--color-arc-cyan)', letterSpacing: '0.06em',
                 display: 'flex', alignItems: 'center', gap: 6,
               }}>
-                <span style={{
-                  width: 6, height: 6, borderRadius: '50%', background: 'var(--color-arc-cyan)',
-                  animation: 'h3ros-pulse-opacity 1.2s ease-in-out infinite',
-                }} />
+                <span className="led led--live" style={{ animation: 'h3ros-pulse-opacity 1.2s ease-in-out infinite' }} />
                 {status || pendingTool}
               </div>
             )}
@@ -1352,7 +1342,7 @@ export default function H3roVoiceStage() {
                   <div style={{
                     height: '100%', minHeight: 200, display: 'flex', flexDirection: 'column',
                     alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-                    color: 'var(--color-n400)', fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.55, padding: 24,
+                    color: 'var(--color-n400)', fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.55, padding: 24,
                   }}>
                     <div style={{ marginBottom: 8, opacity: 0.7 }}><H3roMark size={18} /></div>
                     Answers, web searches, and documents he finds will appear here.
@@ -1367,11 +1357,11 @@ export default function H3roVoiceStage() {
               return (
                 <div key={i} style={{ marginBottom: 28 }}>
                   <div style={{
-                    fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-n400)',
+                    fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-n400)',
                     letterSpacing: '0.08em', marginBottom: 6,
                   }}>YOU</div>
                   <div style={{
-                    fontFamily: 'var(--font-archivo)', fontSize: 14, color: 'var(--color-ink)',
+                    fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-ink)',
                     marginBottom: 14, lineHeight: 1.55,
                   }}>{ex.q}</div>
 
@@ -1384,26 +1374,26 @@ export default function H3roVoiceStage() {
                   )}
 
                   <div style={{
-                    fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-arc-cyan)',
+                    fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-arc-cyan)',
                     letterSpacing: '0.08em', marginBottom: 6,
                   }}>
                     <H3roMark size={10} />
                   </div>
                   {ex.limitExceeded ? (
                     <div>
-                      <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 13, marginBottom: 8 }}>
+                      <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, marginBottom: 8 }}>
                         Message limit reached this month.
                       </div>
                       <button onClick={handleUpgrade} className="btn btn-primary btn-sm">Upgrade</button>
                     </div>
                   ) : ex.a ? (
                     <div style={{
-                      fontFamily: 'var(--font-archivo)', fontSize: 14, lineHeight: 1.7, color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.7, color: 'var(--color-ink)',
                     }}>
                       <Markdown content={ex.a} streaming={streaming && isLast} />
                     </div>
                   ) : streaming && isLast ? (
-                    <span style={{ color: 'var(--color-n400)', fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 12 }}>
+                    <span style={{ color: 'var(--color-n400)', fontFamily: 'var(--font-data)', fontSize: 12 }}>
                       {status || 'Thinking…'}
                     </span>
                   ) : null}
@@ -1443,17 +1433,17 @@ function AccessCard({
       style={{
         textAlign: 'left',
         padding: '14px 14px',
-        borderRadius: 12,
+        borderRadius: 'var(--r-panel)',
         border: primary ? '1px solid var(--color-arc-cyan)' : '1px solid var(--border)',
         background: primary ? 'var(--color-arc-soft)' : 'rgba(255,255,255,0.08)',
         cursor: 'pointer',
         color: 'var(--color-ink)',
       }}
     >
-      <div style={{ fontFamily: 'var(--font-archivo)', fontWeight: 700, fontSize: 13, marginBottom: 6 }}>
+      <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 13, marginBottom: 6 }}>
         {title}
       </div>
-      <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 12, color: 'var(--color-n600)', lineHeight: 1.45 }}>
+      <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)', lineHeight: 1.45 }}>
         {desc}
       </div>
     </button>
@@ -1471,7 +1461,7 @@ function SourcePanel({ card }: { card: SourceCard }) {
   return (
     <div style={{
       border: '1px solid var(--border)',
-      borderRadius: 12,
+      borderRadius: 'var(--r-panel)',
       overflow: 'hidden',
       background: 'rgba(255,255,255,0.06)',
     }}>
@@ -1483,11 +1473,11 @@ function SourcePanel({ card }: { card: SourceCard }) {
         gap: 8,
       }}>
         <span style={{
-          fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, letterSpacing: '0.1em',
+          fontFamily: 'var(--font-data)', fontSize: 9, letterSpacing: '0.1em',
           color: 'var(--color-arc-cyan)', textTransform: 'uppercase',
         }}>{kindLabel}</span>
         <span style={{
-          fontFamily: 'var(--font-archivo)', fontSize: 12, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700,
           color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>{card.title}</span>
       </div>
@@ -1501,7 +1491,7 @@ function SourcePanel({ card }: { card: SourceCard }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    fontFamily: 'var(--font-archivo)', fontSize: 13, fontWeight: 700,
+                    fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
                     color: 'var(--color-arc-cyan)', textDecoration: 'none',
                   }}
                 >
@@ -1509,14 +1499,14 @@ function SourcePanel({ card }: { card: SourceCard }) {
                 </a>
                 {l.snippet && (
                   <div style={{
-                    marginTop: 4, fontFamily: 'var(--font-archivo)', fontSize: 12,
+                    marginTop: 4, fontFamily: 'var(--font-ui)', fontSize: 12,
                     color: 'var(--color-n600)', lineHeight: 1.5,
                   }}>
                     {l.snippet.slice(0, 280)}{l.snippet.length > 280 ? '…' : ''}
                   </div>
                 )}
                 <div style={{
-                  marginTop: 2, fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9,
+                  marginTop: 2, fontFamily: 'var(--font-data)', fontSize: 9,
                   color: 'var(--color-n400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
                   {l.url}
@@ -1527,14 +1517,14 @@ function SourcePanel({ card }: { card: SourceCard }) {
         ) : card.kind === 'document' || card.kind === 'listing' || card.kind === 'brief' ? (
           <pre style={{
             margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-            fontFamily: card.kind === 'listing' || card.kind === 'brief' ? 'var(--font-ibm-plex-mono)' : 'var(--font-archivo)',
+            fontFamily: card.kind === 'listing' || card.kind === 'brief' ? 'var(--font-data)' : 'var(--font-ui)',
             fontSize: card.kind === 'listing' || card.kind === 'brief' ? 11 : 13,
             lineHeight: 1.55, color: 'var(--color-ink)',
           }}>
             {card.body}
           </pre>
         ) : (
-          <div style={{ fontFamily: 'var(--font-archivo)', fontSize: 13, color: 'var(--color-n600)' }}>
+          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-n600)' }}>
             {card.body}
           </div>
         )}
@@ -1547,12 +1537,12 @@ function chipStyle(active: boolean, accent?: string): CSSProperties {
   return {
     padding: '5px 10px',
     border: active && accent ? `1px solid ${accent}` : '1px solid var(--border)',
-    borderRadius: 8,
+    borderRadius: 'var(--r-ctl)',
     background: active
       ? (accent ? 'rgba(232,165,75,0.16)' : 'var(--color-arc-soft)')
       : 'rgba(255,255,255,0.08)',
     cursor: 'pointer',
-    fontFamily: 'var(--font-ibm-plex-mono)',
+    fontFamily: 'var(--font-data)',
     fontSize: 10,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',

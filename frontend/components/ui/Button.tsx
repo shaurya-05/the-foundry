@@ -44,7 +44,7 @@ export default function Button({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+    fontFamily: 'var(--font-ui)',
     fontWeight: 700,
     fontSize: sizeCfg.fontSize,
     lineHeight: 1.2,

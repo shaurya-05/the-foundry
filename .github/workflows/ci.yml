@@ -8,10 +8,14 @@ on:
     # branch rather than targeting main directly. Without these, a stacked PR
     # gets no checks at all -- which is the same hollow-green problem Stage 0
     # existed to remove, arriving by a different route.
+    # The same hole opened for the MVP stack (2026-12): design/instrument-panel targets
+    # mvp/daily-brief, so PR #10 ran Vercel previews and no GitHub checks at all.
     branches:
       - main
       - 'phase-a/**'
       - 'stage-4/**'
+      - 'mvp/**'
+      - 'design/**'
 
 jobs:
   # ─── Frontend ────────────────────────────────────────────────────────────────

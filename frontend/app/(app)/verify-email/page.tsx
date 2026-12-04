@@ -121,21 +121,21 @@ function VerifyEmailContent() {
 }
 
 const titleStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-archivo-black), sans-serif',
-  fontWeight: 400, fontSize: 24, lineHeight: 1.15, letterSpacing: '-0.02em',
+  fontFamily: 'var(--font-label)', fontWeight: 700,
+  fontSize: 24, lineHeight: 1.15, letterSpacing: '-0.02em',
   color: 'var(--color-ink)', margin: 0,
 }
 const leadStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-plex-serif), serif',
-  fontStyle: 'italic', fontWeight: 500, fontSize: 14, lineHeight: 1.55,
+  fontFamily: 'var(--font-ui)',
+  fontStyle: 'normal', fontWeight: 500, fontSize: 14, lineHeight: 1.55,
   color: 'var(--color-n600)', margin: 0,
 }
 const primaryBtnStyle: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
   padding: '12px 20px',
   background: 'var(--color-arc-cyan)', color: 'var(--color-ink)',
-  border: 'none', borderRadius: 2, cursor: 'pointer',
-  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  border: 'none', borderRadius: 'var(--r-ctl)', cursor: 'pointer',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 700, fontSize: 14, letterSpacing: '0.08em', textTransform: 'uppercase',
   transition: 'background-color var(--duration-fast, 120ms) var(--ease-out, ease-out)',
 }

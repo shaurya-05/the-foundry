@@ -340,10 +340,10 @@ export default function WorkspaceClient() {
       <div style={{ marginBottom: 12, flexShrink: 0 }}>
         <SectionHeader title="Workspace" sublabel="Canvas" accent="var(--color-n600)">
           {/* Presence indicator */}
-          <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--color-n600)' }}>
+          <span style={{ fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--color-n600)' }}>
             ● {presence} ONLINE
           </span>
-          <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--text-muted)' }}>
+          <span style={{ fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--text-muted)' }}>
             {Math.round(zoom * 100)}% · {saved ? '✓ SAVED' : '● SAVING…'}
           </span>
           {selected && (
@@ -375,7 +375,7 @@ export default function WorkspaceClient() {
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: 10,
+          borderRadius: 'var(--r-panel)',
           border: '1px solid rgba(167,139,250,0.15)',
           cursor: isPanning ? 'grabbing' : 'grab',
           userSelect: 'none',
@@ -410,7 +410,7 @@ export default function WorkspaceClient() {
                   top: node.y,
                   width: 210,
                   cursor: draggingNode === node.id ? 'grabbing' : 'grab',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-ctl)',
                   border: `1px solid ${isSelected ? color + '80' : 'rgba(255,255,255,0.1)'}`,
                   background: 'rgba(12,16,24,0.92)',
                   backdropFilter: 'blur(20px)',
@@ -429,7 +429,7 @@ export default function WorkspaceClient() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                     <span
                       style={{
-                        fontFamily: 'var(--font-ibm-plex-mono)',
+                        fontFamily: 'var(--font-data)',
                         fontSize: 8,
                         color,
                         letterSpacing: '0.08em',
@@ -440,7 +440,7 @@ export default function WorkspaceClient() {
                     </span>
                     <span
                       style={{
-                        fontFamily: 'var(--font-ibm-plex-mono)',
+                        fontFamily: 'var(--font-data)',
                         fontSize: 7,
                         color: visColor,
                         letterSpacing: '0.06em',
@@ -461,7 +461,7 @@ export default function WorkspaceClient() {
                         border: 'none',
                         outline: 'none',
                         color: 'var(--text-primary)',
-                        fontFamily: 'var(--font-barlow)',
+                        fontFamily: 'var(--font-ui)',
                         fontWeight: 600,
                         fontSize: 13,
                         width: '100%',
@@ -470,7 +470,7 @@ export default function WorkspaceClient() {
                   ) : (
                     <div
                       style={{
-                        fontFamily: 'var(--font-barlow)',
+                        fontFamily: 'var(--font-ui)',
                         fontWeight: 600,
                         fontSize: 13,
                         color: 'var(--text-primary)',
@@ -484,7 +484,7 @@ export default function WorkspaceClient() {
                   {node.body && (
                     <div
                       style={{
-                        fontFamily: 'var(--font-barlow)',
+                        fontFamily: 'var(--font-ui)',
                         fontSize: 11,
                         color: 'var(--text-muted)',
                         marginTop: 4,
@@ -519,7 +519,7 @@ export default function WorkspaceClient() {
                 display: 'flex',
                 gap: 4,
                 border: '1px solid rgba(255,255,255,0.15)',
-                borderRadius: 8,
+                borderRadius: 'var(--r-ctl)',
               }}
             >
               {(Object.keys(NODE_COLORS) as NodeType[]).map(type => (
@@ -530,9 +530,9 @@ export default function WorkspaceClient() {
                     padding: '6px 10px',
                     background: `${NODE_COLORS[type]}18`,
                     border: `1px solid ${NODE_COLORS[type]}30`,
-                    borderRadius: 5,
+                    borderRadius: 'var(--r-ctl)',
                     cursor: 'pointer',
-                    fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontFamily: 'var(--font-data)',
                     fontSize: 9,
                     color: NODE_COLORS[type],
                     letterSpacing: '0.06em',
@@ -574,7 +574,7 @@ export default function WorkspaceClient() {
               pointerEvents: 'none',
             }}
           >
-            <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, color: 'rgba(255,255,255,0.15)', letterSpacing: '0.1em' }}>
+            <span style={{ fontFamily: 'var(--font-data)', fontSize: 11, color: 'rgba(255,255,255,0.15)', letterSpacing: '0.1em' }}>
               DOUBLE-CLICK ANYWHERE TO ADD A NODE
             </span>
           </div>

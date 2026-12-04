@@ -13,7 +13,7 @@ const baseFieldStyle: React.CSSProperties = {
   border: 'none',
   borderBottom: '1px solid var(--color-n400)',
   borderRadius: 0,
-  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 400,
   fontSize: 15,
   lineHeight: 1.3,
@@ -72,7 +72,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
       {error && (
         <p style={{
-          fontFamily: 'var(--font-plex-mono), monospace',
+          fontFamily: 'var(--font-data)',
           fontSize: 11,
           color: 'var(--color-signal)',
           marginTop: 6,
@@ -118,7 +118,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       />
       {error && (
         <p style={{
-          fontFamily: 'var(--font-plex-mono), monospace',
+          fontFamily: 'var(--font-data)',
           fontSize: 11,
           color: 'var(--color-signal)',
           marginTop: 6,

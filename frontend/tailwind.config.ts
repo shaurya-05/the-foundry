@@ -40,14 +40,14 @@ const config: Config = {
         'text-subtle':    'var(--text-subtle)',
       },
       fontFamily: {
-        // ─── H3ROS type stack ───────────────────────────────────────────
-        'display-black': ['var(--font-archivo-black)', 'sans-serif'],
-        editorial:       ['var(--font-plex-serif)', 'serif'],
-        ui:              ['var(--font-archivo)', 'system-ui', 'sans-serif'],
-        // ─── Legacy aliases (kept; Phase 6 drops Barlow) ────────────────
-        display: ['var(--font-barlow-condensed)', 'sans-serif'],
-        body:    ['var(--font-barlow)', 'sans-serif'],
-        mono:    ['var(--font-ibm-plex-mono)', 'monospace'],
+        // Three roles (see app/layout.tsx).
+        label: ['var(--font-label)'],   // Barlow Condensed: instrument lettering
+        ui:    ['var(--font-ui)'],      // Barlow: text
+        data:  ['var(--font-data)'],    // IBM Plex Mono: readouts, ids, receipts
+        // Aliases so existing classNames keep working.
+        display: ['var(--font-label)'],
+        body:    ['var(--font-ui)'],
+        mono:    ['var(--font-data)'],
       },
       backdropBlur: {
         'gl0': '20px',

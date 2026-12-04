@@ -140,33 +140,33 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const titleStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-archivo-black), sans-serif',
-  fontWeight: 400, fontSize: 26, lineHeight: 1.1, letterSpacing: '-0.02em',
+  fontFamily: 'var(--font-label)', fontWeight: 700,
+  fontSize: 26, lineHeight: 1.1, letterSpacing: '-0.02em',
   color: 'var(--color-ink)', margin: 0,
 }
 const fieldLabelStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-plex-mono), monospace',
+  fontFamily: 'var(--font-data)',
   fontWeight: 500, fontSize: 11, letterSpacing: '0.18em',
   textTransform: 'uppercase', color: 'var(--color-n600)', marginBottom: 6,
 }
 const inputStyle: React.CSSProperties = {
   width: '100%', background: 'transparent', border: 'none',
   borderBottom: '1px solid var(--color-n400)', borderRadius: 0,
-  padding: '8px 0', fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  padding: '8px 0', fontFamily: 'var(--font-ui)',
   fontWeight: 400, fontSize: 15, color: 'var(--color-ink)',
   outline: 'none', transition: 'border-color var(--duration-fast, 120ms) var(--ease-out, ease-out)',
   boxSizing: 'border-box',
 }
 const hintStyle: React.CSSProperties = {
-  marginTop: 6, fontFamily: 'var(--font-plex-mono), monospace',
+  marginTop: 6, fontFamily: 'var(--font-data)',
   fontWeight: 500, fontSize: 10, color: 'var(--color-n400)', letterSpacing: '0.06em',
 }
 const primaryBtnStyle: React.CSSProperties = {
   width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
   padding: '12px 20px',
   background: 'var(--color-arc-cyan)', color: 'var(--color-ink)',
-  border: 'none', borderRadius: 2, cursor: 'pointer',
-  fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+  border: 'none', borderRadius: 'var(--r-ctl)', cursor: 'pointer',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 700, fontSize: 14, letterSpacing: '0.08em', textTransform: 'uppercase',
   marginTop: 16,
   transition: 'background-color var(--duration-fast, 120ms) var(--ease-out, ease-out)',
@@ -179,7 +179,7 @@ const errorStyle: React.CSSProperties = {
   borderRight: '1px solid var(--color-n200)',
   borderBottom: '1px solid var(--color-n200)',
   color: 'var(--color-ink)',
-  fontFamily: 'var(--font-plex-mono), monospace', fontSize: 12,
+  fontFamily: 'var(--font-data)', fontSize: 12,
 }
 const successStyle: React.CSSProperties = {
   marginTop: 4, padding: '16px',
@@ -189,8 +189,8 @@ const successStyle: React.CSSProperties = {
   borderRight: '1px solid var(--color-n200)',
   borderBottom: '1px solid var(--color-n200)',
   color: 'var(--color-ink)',
-  fontFamily: 'var(--font-plex-serif), serif',
-  fontStyle: 'italic', fontWeight: 500, fontSize: 14, lineHeight: 1.55,
+  fontFamily: 'var(--font-ui)',
+  fontStyle: 'normal', fontWeight: 500, fontSize: 14, lineHeight: 1.55,
 }
 
 export default function ResetPasswordPage() {

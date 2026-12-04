@@ -37,8 +37,8 @@ export default function VerificationBanner() {
       }}
     >
       <span style={{
-        fontFamily: 'var(--font-plex-serif), serif',
-        fontStyle: 'italic',
+        fontFamily: 'var(--font-ui)',
+        fontStyle: 'normal',
         fontSize: 14,
         color: 'var(--color-ink)',
       }}>
@@ -55,7 +55,7 @@ export default function VerificationBanner() {
               padding: 0,
               color: 'var(--color-ink)',
               cursor: sending ? 'wait' : 'pointer',
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontWeight: 700,
               fontStyle: 'normal',
               fontSize: 14,
@@ -78,7 +78,7 @@ export default function VerificationBanner() {
           padding: 4,
           cursor: 'pointer',
           color: 'var(--color-n400)',
-          fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+          fontFamily: 'var(--font-ui)',
           fontSize: 18,
           lineHeight: 1,
           transition: 'color var(--duration-fast, 120ms) var(--ease-out, ease-out)',

@@ -190,7 +190,7 @@ export default function TasksClient() {
                 />
                 <span
                   style={{
-                    fontFamily: 'var(--font-ibm-plex-mono)',
+                    fontFamily: 'var(--font-data)',
                     fontSize: 9,
                     color: col.color,
                     letterSpacing: '0.08em',
@@ -210,7 +210,7 @@ export default function TasksClient() {
               {/* Tasks */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {colTasks.length === 0 ? (
-                  <div style={{ textAlign: 'center', color: 'var(--text-subtle)', fontSize: 11, padding: '20px 0', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+                  <div style={{ textAlign: 'center', color: 'var(--text-subtle)', fontSize: 11, padding: '20px 0', fontFamily: 'var(--font-data)' }}>
                     —
                   </div>
                 ) : (
@@ -231,7 +231,7 @@ export default function TasksClient() {
                     >
                       <div
                         style={{
-                          fontFamily: 'var(--font-barlow)',
+                          fontFamily: 'var(--font-ui)',
                           fontSize: 12,
                           color: 'var(--text-primary)',
                           marginBottom: 6,
@@ -298,7 +298,7 @@ export default function TasksClient() {
             onClick={(e) => e?.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 16, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
+              <div style={{ fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 16, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
                 EDIT TASK
               </div>
               <button onClick={() => setModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 20 }}>×</button>
@@ -306,7 +306,7 @@ export default function TasksClient() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Title</label>
+                <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Title</label>
                 <input
                   className="forge-input"
                   defaultValue={modal.title}
@@ -314,7 +314,7 @@ export default function TasksClient() {
                 />
               </div>
               <div>
-                <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Description</label>
+                <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Description</label>
                 <textarea
                   className="forge-input"
                   rows={3}
@@ -324,7 +324,7 @@ export default function TasksClient() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Status</label>
+                  <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Status</label>
                   <select
                     className="forge-input"
                     defaultValue={modal.status}
@@ -335,7 +335,7 @@ export default function TasksClient() {
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Priority</label>
+                  <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Priority</label>
                   <select
                     className="forge-input"
                     defaultValue={modal.priority}
@@ -347,7 +347,7 @@ export default function TasksClient() {
                 </div>
               </div>
               <div>
-                <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Project</label>
+                <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Project</label>
                 <select
                   className="forge-input"
                   defaultValue={modal.project_id || ''}
@@ -359,7 +359,7 @@ export default function TasksClient() {
                 </select>
               </div>
               <div>
-                <label style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Due Date</label>
+                <label style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Due Date</label>
                 <input
                   type="date"
                   className="forge-input"

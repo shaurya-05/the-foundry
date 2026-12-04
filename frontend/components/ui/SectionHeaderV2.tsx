@@ -63,7 +63,7 @@ export default function SectionHeaderV2({
       />
       <h2
         style={{
-          fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+          fontFamily: 'var(--font-ui)',
           fontWeight: 700,
           fontSize: size === 'sm' ? 28 : TITLE_SIZE[size],
           lineHeight: 1.1,
@@ -80,9 +80,9 @@ export default function SectionHeaderV2({
       {lead && (
         <p
           style={{
-            fontFamily: 'var(--font-plex-serif), serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 500,
-            fontStyle: 'italic',
+            fontStyle: 'normal',
             fontSize: 20,
             lineHeight: 1.4,
             color: leadColor,

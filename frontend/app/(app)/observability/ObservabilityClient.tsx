@@ -77,11 +77,11 @@ function SpanRow({ span, depth, maxMs }: { span: ObsSpan; depth: number; maxMs: 
             </span>
           )}
         </div>
-        <div style={{ flex: 1, minWidth: 80, background: 'var(--color-n200)', borderRadius: 4, height: 8 }}>
+        <div style={{ flex: 1, minWidth: 80, background: 'var(--color-n200)', borderRadius: 'var(--r-ctl)', height: 8 }}>
           <div
             title={`${span.name} — ${fmtMs(span.duration_ms)}`}
             style={{
-              width: `${pct}%`, height: '100%', borderRadius: 4,
+              width: `${pct}%`, height: '100%', borderRadius: 'var(--r-ctl)',
               background: isError ? 'var(--color-signal)' : 'var(--color-arc-cyan-deep)',
             }}
           />

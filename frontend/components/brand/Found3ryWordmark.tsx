@@ -42,8 +42,8 @@ export default function Found3ryWordmark({
       style={{
         display: 'inline-flex',
         alignItems: 'baseline',
-        fontFamily: 'var(--font-archivo-black), sans-serif',
-        fontWeight: 400, // Archivo Black is a single-weight family
+        fontFamily: 'var(--font-label)', fontWeight: 700,
+        
         fontSize: cfg.fontSize,
         lineHeight: 1,
         letterSpacing: cfg.tracking,

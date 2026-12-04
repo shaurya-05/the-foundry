@@ -168,9 +168,6 @@ html.dark {
   padding: 0;
 }
 
-:root {
-  --font-plex-mono: var(--font-ibm-plex-mono);
-}
 html {
   color-scheme: light;
 }
@@ -182,7 +179,7 @@ html[data-theme="dark"] {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
   /* No global overflow: hidden / height: 100vh.
@@ -196,188 +193,156 @@ body {
 /* ─── Machine bay — slate-grey DOT grid (content substrate, not glass) ─────── */
 .machine-bay {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle, var(--bay-dot) 1.1px, transparent 1.2px),
-    radial-gradient(ellipse 90% 70% at 50% 0%, var(--bay-wash), transparent 55%);
-  background-size: 16px 16px, 100% 100%;
-  background-position: 0 0, 0 0;
+  background-image: radial-gradient(circle, var(--bay-dot) 1px, transparent 1.1px);
+  background-size: 24px 24px;
+  background-position: 0 0;
 }
 
-/*
- * Liquid Glass — CSS approximation of Apple Regular variant
- * (conorluddy/LiquidGlassReference + WWDC25 Meet Liquid Glass):
- *   1. Translucent multi-stop fill (lensing-ish vertical gradient)
- *   2. Heavy blur + saturation (bends light vs plain frosted blur)
- *   3. Specular top highlight + bottom rim
- *   4. Soft ambient shadow for float
- * Reserve for NAV chrome only. Do not stack glass-on-glass.
+/* ─── Instrument system ────────────────────────────────────────────────────────
+ * Replaces Liquid Glass. The language is a dial, not a window: flat graphite panels, 1px rules,
+ * 2-4px radii, corner registration ticks, square LED indicators, tabular readouts, tracked legends.
+ * Everything here carries information or marks an edge. There is no blur, no gradient wash and no
+ * ambient shadow. (Canon: Omega leads for dial hierarchy, Porsche Design supports for function,
+ * Rams gates last. Palette unchanged: graphite + signal orange + the live blue.)
+ *
+ * Roles:  --font-label  Barlow Condensed   instrument lettering (legends, headings, big numerals)
+ *         --font-ui     Barlow             text
+ *         --font-data   IBM Plex Mono      readouts, ids, receipts
  */
-.liquid-glass {
-  background:
-    linear-gradient(
-      165deg,
-      var(--glass-fill-top) 0%,
-      var(--glass-fill-mid) 42%,
-      var(--glass-bg) 100%
-    );
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.06);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.06);
-  border: 0.5px solid var(--glass-border-outer);
-  border-radius: var(--glass-radius);
-  box-shadow: var(--glass-inset), var(--glass-shadow);
-  position: relative;
-  isolation: isolate;
-  /* overflow must stay visible so lift shadows aren't clipped */
-  overflow: visible;
+:root {
+  --font-label: var(--font-barlow-condensed), 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-ui:    var(--font-barlow), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-data:  var(--font-ibm-plex-mono), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Geometry: two radii only. Round is reserved for the orb and status lamps. */
+  --r-panel: 4px;
+  --r-ctl:   2px;
+  --tick:    9px;      /* corner registration tick arm */
+
+  /* Surfaces (light) */
+  --panel-fill:   #E3E6EB;
+  --panel-fill-2: #ECEEF2;
+  --panel-fill-3: #D6DAE1;
+  --rule:         rgba(20, 22, 26, 0.16);
+  --rule-strong:  rgba(20, 22, 26, 0.34);
+  --tick-c:       var(--color-signal);
 }
 
-.liquid-glass::before {
-  /* Specular edge — light concentrates along the top rim */
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid var(--glass-border);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 48%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 48%);
-  opacity: 0.9;
-  overflow: hidden;
+html.dark,
+html[data-theme="dark"],
+[data-theme="dark"] {
+  --panel-fill:   #0C0E11;
+  --panel-fill-2: #11141A;
+  --panel-fill-3: #181C23;
+  --rule:         rgba(232, 236, 242, 0.12);
+  --rule-strong:  rgba(232, 236, 242, 0.26);
+  --bay-dot:      rgba(210, 220, 235, 0.14);
 }
 
-.liquid-glass::after {
-  /* Soft inner refraction wash */
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    transparent 28%,
-    transparent 72%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  mix-blend-mode: soft-light;
-}
-
-.liquid-glass-strong {
-  background:
-    linear-gradient(
-      165deg,
-      var(--glass-fill-top) 0%,
-      var(--glass-bg-strong) 55%,
-      var(--glass-bg-strong) 100%
-    );
-  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-saturate)) brightness(1.08);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-saturate)) brightness(1.08);
-  border: 0.5px solid var(--glass-border-outer);
-  border-radius: var(--glass-radius);
-  box-shadow: var(--glass-inset), var(--glass-shadow);
+/* ─── Surfaces ─────────────────────────────────────────────────────────────── */
+.liquid-glass,
+.liquid-glass-strong,
+.bay-panel,
+.gl0, .gl1, .gl2, .gl3 {
+  background: var(--panel-fill);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   position: relative;
   isolation: isolate;
   overflow: visible;
 }
+.liquid-glass-strong,
+.gl3 { background: var(--panel-fill-2); }
 
-.liquid-glass-strong::before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid var(--glass-border);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 50%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 50%);
-}
-
-.liquid-glass-chip {
-  background:
-    linear-gradient(165deg, var(--glass-fill-top) 0%, var(--glass-bg) 100%);
-  backdrop-filter: blur(22px) saturate(1.6) brightness(1.04);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6) brightness(1.04);
-  border: 0.5px solid var(--glass-border-outer);
-  border-radius: 14px;
-  box-shadow: var(--glass-inset), 0 4px 18px var(--shadow);
-  position: relative;
-  isolation: isolate;
-}
-
-/* Interactive glass (press response — Apple .interactive())
-   Avoid filter on the glass node — it kills backdrop-filter frost. */
-.liquid-glass-interactive {
-  transition:
-    transform var(--duration-fast) var(--ease-glass),
-    background-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
-  cursor: pointer;
-}
-.liquid-glass-interactive:hover {
-  box-shadow: var(--glass-inset), var(--panel-shadow);
-}
-.liquid-glass-interactive:active {
-  transform: scale(0.975);
-}
-
-/* Frosted content panels — translucent fill so bay dots read through */
-.bay-panel {
-  background:
-    linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      var(--panel-bg) 55%,
-      var(--panel-bg) 100%
-    );
-  /* Mild blur keeps grid identifiable; brightness lifts frost vs darker bay */
-  backdrop-filter: blur(var(--panel-blur)) saturate(1.4) brightness(1.08);
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(1.4) brightness(1.08);
-  border: 0.5px solid var(--glass-border-outer);
-  border-radius: 16px;
-  box-shadow: var(--glass-inset), var(--panel-shadow);
-  position: relative;
-  isolation: isolate;
-}
-
+/* Corner registration ticks: the one ornament, because it marks an edge. Main panels only. */
+.liquid-glass-strong::before,
 .bay-panel::before {
   content: '';
-  pointer-events: none;
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid var(--glass-border);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 45%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 45%);
-  opacity: 0.7;
+  inset: 0;   /* inside the border: panels clip their overflow, and a tick outside would vanish */
+  pointer-events: none;
+  z-index: 1;
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    linear-gradient(var(--tick-c), var(--tick-c)) 0 0       / var(--tick) 1px no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 0 0       / 1px var(--tick) no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 100% 0    / var(--tick) 1px no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 100% 0    / 1px var(--tick) no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 0 100%    / var(--tick) 1px no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 0 100%    / 1px var(--tick) no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 100% 100% / var(--tick) 1px no-repeat,
+    linear-gradient(var(--tick-c), var(--tick-c)) 100% 100% / 1px var(--tick) no-repeat;
+}
+.liquid-glass::before,
+.liquid-glass::after,
+.liquid-glass-strong::after { content: none; }
+
+.liquid-glass-chip {
+  background: var(--panel-fill-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-ctl);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  position: relative;
+  isolation: isolate;
 }
 
-/* Don't put filter/transform on ancestors of frosted surfaces —
-   parent filter creates a containing group and backdrop-filter goes dead. */
-
-@media (prefers-reduced-transparency: reduce) {
-  .liquid-glass,
-  .liquid-glass-strong,
-  .liquid-glass-chip,
-  .bay-panel {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--color-n100);
-  }
-  [data-theme="dark"] .liquid-glass,
-  [data-theme="dark"] .liquid-glass-strong,
-  [data-theme="dark"] .liquid-glass-chip,
-  [data-theme="dark"] .bay-panel,
-  html.dark .liquid-glass,
-  html.dark .liquid-glass-strong,
-  html.dark .liquid-glass-chip,
-  html.dark .bay-panel {
-    background: #161A22;
-  }
+.liquid-glass-interactive {
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+  cursor: pointer;
 }
+.liquid-glass-interactive:hover { border-color: var(--rule-strong); background-color: var(--panel-fill-3); box-shadow: none; }
+.liquid-glass-interactive:active { transform: translateY(1px); }
+
+.lift { transition: border-color var(--duration-fast) var(--ease-out); cursor: pointer; }
+.lift:hover { border-color: var(--rule-strong); box-shadow: none; }
+
+/* ─── Instrument parts ─────────────────────────────────────────────────────── */
+/* Legend: the small tracked label that names a region. */
+.legend {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+/* Readout: a figure you compare down a column. Plex Mono is tabular by construction. */
+.readout {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+/* LED: a square lamp. Colour is the only variable: orange needs you, blue is live, grey is idle. */
+.led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--led, var(--color-n400));
+  border-radius: 0;
+}
+.led--alert { --led: var(--color-signal); }
+.led--live  { --led: var(--color-arc-cyan); }
+.rule { border-top: 1px solid var(--rule); }
 
 /* ─── Typography ───────────────────────────────────────────────────────────── */
 h1, h2, h3 {
-  font-family: var(--font-barlow-condensed), sans-serif;
+  font-family: var(--font-label);
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -387,29 +352,6 @@ h1, h2, h3 {
 h1 { font-size: 2.6rem; line-height: 1.0; letter-spacing: 0.03em; }
 h2 { font-size: 1.9rem; line-height: 1.05; }
 h3 { font-size: 1.3rem; line-height: 1.1; }
-
-/* ─── Legacy card tiers — same frost + lift as .bay-panel ──────────────────── */
-.gl0,
-.gl1,
-.gl2,
-.gl3 {
-  background:
-    linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      var(--panel-bg) 55%,
-      var(--panel-bg) 100%
-    );
-  backdrop-filter: blur(var(--panel-blur)) saturate(1.4) brightness(1.08);
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(1.4) brightness(1.08);
-  border: 0.5px solid var(--glass-border-outer);
-  border-radius: 16px;
-  box-shadow: var(--glass-inset), var(--panel-shadow);
-  position: relative;
-  /* overflow visible so lift shadows aren't clipped */
-  overflow: visible;
-  isolation: isolate;
-}
 
 /* ─── Grid Backgrounds ─────────────────────────────────────────────────────── */
 /* tech-grid is dropped from AppShell; kept as no-op for any straggler usage. */
@@ -446,8 +388,8 @@ h3 { font-size: 1.3rem; line-height: 1.1; }
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 4px;
-  font-family: var(--font-ibm-plex-mono), monospace;
+  border-radius: var(--r-ctl);
+  font-family: var(--font-data);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.10em;
@@ -463,8 +405,8 @@ h3 { font-size: 1.3rem; line-height: 1.1; }
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  border-radius: 10px;
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  border-radius: var(--r-ctl);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -481,7 +423,7 @@ h3 { font-size: 1.3rem; line-height: 1.1; }
   background: var(--color-arc-cyan);
   color: #F4F7FA;
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--r-ctl);
 }
 .btn-primary:hover {
   background: var(--color-arc-cyan-deep);
@@ -500,8 +442,6 @@ h3 { font-size: 1.3rem; line-height: 1.1; }
   color: var(--color-ink);
   border: 1px solid var(--border-strong);
   box-shadow: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .btn-ghost:hover {
   background: var(--color-arc-cyan);
@@ -587,7 +527,7 @@ h3 { font-size: 1.3rem; line-height: 1.1; }
   border-radius: 0;
   color: var(--color-ink);
   padding: 8px 0;
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 15px;
   font-weight: 400;
   outline: none;
@@ -609,7 +549,7 @@ textarea.forge-input { resize: vertical; min-height: 80px; border: 1px solid var
   color: var(--color-ink);
   margin-top: 1.2em;
   margin-bottom: 0.4em;
-  font-family: var(--font-archivo-black), sans-serif;
+  font-family: var(--font-label); font-weight: 700;
   font-weight: 400;
   font-size: 1.1rem;
   letter-spacing: -0.01em;
@@ -620,7 +560,7 @@ textarea.forge-input { resize: vertical; min-height: 80px; border: 1px solid var
   color: var(--color-n600);
   margin-bottom: 0.75em;
   line-height: 1.65;
-  font-family: var(--font-plex-serif), serif;
+  font-family: var(--font-ui);
   font-weight: 500;
 }
 
@@ -628,20 +568,20 @@ textarea.forge-input { resize: vertical; min-height: 80px; border: 1px solid var
   color: var(--color-n600);
   padding-left: 1.5em;
   margin-bottom: 0.75em;
-  font-family: var(--font-plex-serif), serif;
+  font-family: var(--font-ui);
   font-weight: 500;
 }
 
 .forge-md li { margin-bottom: 0.3em; }
-.forge-md strong { color: var(--color-ink); font-weight: 700; font-family: var(--font-archivo), system-ui, sans-serif; }
-.forge-md em { font-style: italic; }
+.forge-md strong { color: var(--color-ink); font-weight: 700; font-family: var(--font-ui); }
+.forge-md em { font-style: normal; font-weight: 600; }  /* no italic face is loaded; emphasis is weight */
 
 .forge-md code {
   background: var(--color-vellum);
   border: 1px solid var(--color-arc-cyan);
   border-radius: 2px;
   padding: 1px 5px;
-  font-family: var(--font-plex-mono), monospace;
+  font-family: var(--font-data);
   font-weight: 500;
   font-size: 12px;
   color: var(--color-ink);
@@ -695,7 +635,7 @@ textarea.forge-input { resize: vertical; min-height: 80px; border: 1px solid var
 
 /* ─── Number Display (hero stat numbers) ────────────────────────────────────── */
 .stat-number {
-  font-family: var(--font-barlow-condensed), sans-serif;
+  font-family: var(--font-label);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.01em;
@@ -729,25 +669,10 @@ textarea.forge-input { resize: vertical; min-height: 80px; border: 1px solid var
   padding: 6px 16px;
   background: var(--bg-mid);
   border-top: 1px solid var(--border);
-  font-family: var(--font-ibm-plex-mono), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   color: var(--text-muted);
   letter-spacing: 0.08em;
-}
-
-/* ─── Readout (mono technical labels) ────────────────────────────────────────── */
-.readout {
-  font-family: var(--font-ibm-plex-mono), monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.readout-value {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 /* ─── Mobile Responsive ─────────────────────────────────────────────────────── */

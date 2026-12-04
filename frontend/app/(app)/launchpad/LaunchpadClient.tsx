@@ -60,7 +60,7 @@ export default function LaunchpadClient() {
           >
             <div
               style={{
-                fontFamily: 'var(--font-barlow-condensed)',
+                fontFamily: 'var(--font-label)',
                 fontWeight: 700,
                 fontSize: 28,
                 color: s.color,
@@ -71,7 +71,7 @@ export default function LaunchpadClient() {
             </div>
             <div
               style={{
-                fontFamily: 'var(--font-ibm-plex-mono)',
+                fontFamily: 'var(--font-data)',
                 fontSize: 9,
                 color: 'var(--text-muted)',
                 letterSpacing: '0.06em',
@@ -86,7 +86,7 @@ export default function LaunchpadClient() {
 
       {/* Brief generator */}
       <GlassCard accent="var(--color-n600)" accentTop style={{ padding: '20px 24px', marginBottom: 16 }}>
-        <div style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--color-n600)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--color-n600)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>
           Launch Brief Generator
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
@@ -112,7 +112,7 @@ export default function LaunchpadClient() {
       {(brief || streaming) && (
         <GlassCard style={{ padding: '20px 24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-n600)' }}>
+            <div style={{ fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-n600)' }}>
               LAUNCH BRIEF — {concept.slice(0, 50)}
             </div>
             {brief && !streaming && (

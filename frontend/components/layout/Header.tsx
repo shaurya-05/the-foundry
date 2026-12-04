@@ -45,7 +45,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
         gap: 8,
         flexShrink: 0,
         zIndex: 30,
-        borderRadius: 14,
+        borderRadius: 'var(--r-panel)',
         /* ensure frost isn't killed by ancestor filters */
         isolation: 'auto',
       }}
@@ -78,7 +78,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
         <div>
           <div
             style={{
-              fontFamily: 'var(--font-archivo), system-ui, sans-serif',
+              fontFamily: 'var(--font-ui)',
               fontWeight: 700,
               fontSize: 14,
               letterSpacing: '0.10em',
@@ -91,7 +91,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
           </div>
           <div
             style={{
-              fontFamily: 'var(--font-plex-mono), monospace',
+              fontFamily: 'var(--font-data)',
               fontWeight: 500,
               fontSize: 9,
               color: 'var(--color-n600)',
@@ -117,7 +117,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
             padding: '4px 10px',
             background: 'var(--glass-bg)',
             border: '1px solid var(--border)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-panel)',
           }}
         >
           <div
@@ -129,7 +129,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
             }}
           />
           <span style={{
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontWeight: 500,
             fontSize: 10.5,
             color: 'var(--color-ink)',
@@ -139,7 +139,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
             {time}
           </span>
           <span style={{
-            fontFamily: 'var(--font-plex-mono), monospace',
+            fontFamily: 'var(--font-data)',
             fontWeight: 500,
             fontSize: 9,
             color: 'var(--color-n400)',
@@ -152,8 +152,8 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
         {/* Command palette */}
         <GhostButton onClick={onCommand} title="Command palette (⌘K)">
           <CommandIcon />
-          <span className="foundry-header-label" style={{ fontFamily: 'var(--font-archivo), system-ui, sans-serif', fontWeight: 700 }}>COMMAND</span>
-          <span className="foundry-header-shortcut" style={{ fontFamily: 'var(--font-plex-mono), monospace', fontWeight: 500, fontSize: 9, opacity: 0.6, marginLeft: 4 }}>⌘K</span>
+          <span className="foundry-header-label" style={{ fontFamily: 'var(--font-ui)', fontWeight: 700 }}>COMMAND</span>
+          <span className="foundry-header-shortcut" style={{ fontFamily: 'var(--font-data)', fontWeight: 500, fontSize: 9, opacity: 0.6, marginLeft: 4 }}>⌘K</span>
         </GhostButton>
 
         {/* Theme toggle */}
@@ -169,7 +169,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
             justifyContent: 'center',
             background: 'var(--glass-bg)',
             border: '1px solid var(--border)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-panel)',
             cursor: 'pointer',
             color: 'var(--color-ink)',
             fontSize: 13,
@@ -190,7 +190,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
             justifyContent: 'center',
             background: 'var(--glass-bg)',
             border: '1px solid var(--border)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-panel)',
             cursor: 'pointer',
             color: 'var(--color-ink)',
             transition: 'background-color var(--duration-fast, 120ms) var(--ease-out, ease-out)',
@@ -208,7 +208,7 @@ export default function Header({ onCommand, onSignals, onCopilot, notifCount = 0
                 width: 7,
                 height: 7,
                 background: 'var(--color-signal)',
-                borderRadius: 2,
+                borderRadius: 'var(--r-ctl)',
                 border: '1.5px solid var(--color-vellum)',
               }}
             />
@@ -253,7 +253,7 @@ function GhostButton({
         padding: '5px 10px',
         background: 'var(--glass-bg)',
         border: '1px solid var(--border)',
-        borderRadius: 10,
+        borderRadius: 'var(--r-panel)',
         cursor: 'pointer',
         color: 'var(--color-ink)',
         fontSize: 11,

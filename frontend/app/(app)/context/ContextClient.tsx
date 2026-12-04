@@ -97,7 +97,7 @@ export default function ContextClient() {
               border: 'none',
               borderBottom: tab === t ? '2px solid #5F5F5A' : '2px solid transparent',
               cursor: 'pointer',
-              fontFamily: 'var(--font-ibm-plex-mono)',
+              fontFamily: 'var(--font-data)',
               fontSize: 11,
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
@@ -144,10 +144,10 @@ export default function ContextClient() {
                   onClick={streamInsights}
                 >
                   <div style={{ fontSize: 20, color: card.color, marginBottom: 8 }}>{card.icon}</div>
-                  <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 14, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-primary)', marginBottom: 4 }}>
+                  <div style={{ fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 14, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-primary)', marginBottom: 4 }}>
                     {card.title}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-barlow)', fontSize: 12, color: 'var(--text-muted)' }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-muted)' }}>
                     {card.desc}
                   </div>
                 </GlassCard>
@@ -167,7 +167,7 @@ export default function ContextClient() {
           ) : (
             Object.entries(grouped).map(([day, dayEvents]) => (
               <div key={day} style={{ marginBottom: 24 }}>
-                <div style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--text-subtle)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>
+                <div style={{ fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--text-subtle)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>
                   {day}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -178,9 +178,9 @@ export default function ContextClient() {
                         <div style={{ width: 1, background: color + '30', alignSelf: 'stretch', flexShrink: 0, marginLeft: 11 }} />
                         <div style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0, marginTop: 4, marginLeft: -4 }} />
                         <div className="gl0" style={{ flex: 1, padding: '8px 12px' }}>
-                          <div style={{ fontFamily: 'var(--font-barlow)', fontSize: 13, color: 'var(--text-secondary)' }}>{ev.title}</div>
-                          {ev.detail && <div style={{ fontFamily: 'var(--font-barlow)', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{ev.detail}</div>}
-                          <div style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-subtle)', marginTop: 4 }}>
+                          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-secondary)' }}>{ev.title}</div>
+                          {ev.detail && <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{ev.detail}</div>}
+                          <div style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-subtle)', marginTop: 4 }}>
                             {new Date(ev.created_at).toLocaleTimeString()}
                           </div>
                         </div>
@@ -214,13 +214,13 @@ export default function ContextClient() {
                       <span className="badge" style={{ background: `${fromColor}18`, color: fromColor }}>
                         {conn.from_type}
                       </span>
-                      <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, color: 'var(--text-primary)', flex: 1, textAlign: 'center' }}>
+                      <span style={{ fontFamily: 'var(--font-data)', fontSize: 11, color: 'var(--text-primary)', flex: 1, textAlign: 'center' }}>
                         {conn.from_title || conn.from_id.slice(0, 8)}
                       </span>
-                      <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 10, color: 'var(--text-muted)' }}>
+                      <span style={{ fontFamily: 'var(--font-data)', fontSize: 10, color: 'var(--text-muted)' }}>
                         —{conn.rel_type}→
                       </span>
-                      <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11, color: 'var(--text-primary)', flex: 1, textAlign: 'center' }}>
+                      <span style={{ fontFamily: 'var(--font-data)', fontSize: 11, color: 'var(--text-primary)', flex: 1, textAlign: 'center' }}>
                         {conn.to_title || conn.to_id?.slice(0, 8)}
                       </span>
                       <span className="badge" style={{ background: `${toColor}18`, color: toColor }}>

@@ -66,7 +66,7 @@ export default function InsightsClient() {
               border: 'none',
               borderBottom: tab === t.id ? '2px solid #5F5F5A' : '2px solid transparent',
               cursor: 'pointer',
-              fontFamily: 'var(--font-ibm-plex-mono)',
+              fontFamily: 'var(--font-data)',
               fontSize: 10.5,
               letterSpacing: '0.06em',
               color: tab === t.id ? 'var(--color-n600)' : 'var(--text-muted)',
@@ -91,7 +91,7 @@ export default function InsightsClient() {
             >
               {streaming ? 'ANALYSING...' : 'RUN ANALYSIS'}
             </button>
-            <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9.5, color: 'var(--text-subtle)', marginLeft: 12 }}>
+            <span style={{ fontFamily: 'var(--font-data)', fontSize: 9.5, color: 'var(--text-subtle)', marginLeft: 12 }}>
               Scans all knowledge, projects, and ideas for patterns and connections
             </span>
           </div>
@@ -114,11 +114,11 @@ export default function InsightsClient() {
                   style={{ padding: '14px 16px', cursor: 'pointer' }}
                   onClick={streamInsights}
                 >
-                  <div style={{ width: 3, height: 20, borderRadius: 1, background: card.color, marginBottom: 10, boxShadow: `0 0 8px ${card.color}60` }} />
-                  <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, fontSize: 13.5, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-primary)', marginBottom: 4 }}>
+                  <div style={{ width: 3, height: 20, borderRadius: 'var(--r-ctl)', background: card.color, marginBottom: 10, boxShadow: `0 0 8px ${card.color}60` }} />
+                  <div style={{ fontFamily: 'var(--font-label)', fontWeight: 700, fontSize: 13.5, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-primary)', marginBottom: 4 }}>
                     {card.title}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-barlow)', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>
                     {card.desc}
                   </div>
                 </GlassCard>
@@ -131,11 +131,11 @@ export default function InsightsClient() {
       {/* Connections Tab */}
       {tab === 'connections' && (
         <div>
-          <div style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9.5, color: 'var(--text-subtle)', marginBottom: 14 }}>
+          <div style={{ fontFamily: 'var(--font-data)', fontSize: 9.5, color: 'var(--text-subtle)', marginBottom: 14 }}>
             Semantic relationships detected between knowledge items, projects, and ideas
           </div>
           {loadingConnections ? (
-            <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 11 }}>Scanning knowledge graph...</div>
+            <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-data)', fontSize: 11 }}>Scanning knowledge graph...</div>
           ) : connections.length === 0 ? (
             <div style={{ color: 'var(--text-muted)', fontSize: 13, padding: '24px 0' }}>
               No connections detected yet. Add more knowledge and projects to surface relationships.
@@ -152,19 +152,19 @@ export default function InsightsClient() {
                         <span className="badge" style={{ background: `${fromColor}12`, color: fromColor, border: `1px solid ${fromColor}20`, flexShrink: 0 }}>
                           {conn.from_type}
                         </span>
-                        <span style={{ fontFamily: 'var(--font-barlow)', fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {conn.from_title || conn.from_id.slice(0, 8)}
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                         <div style={{ height: 1, width: 16, background: 'rgba(0,0,0,0.10)' }} />
-                        <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 8.5, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                        <span style={{ fontFamily: 'var(--font-data)', fontSize: 8.5, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                           {conn.rel_type}
                         </span>
                         <div style={{ height: 1, width: 16, background: 'rgba(0,0,0,0.10)' }} />
                       </div>
                       <div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 8, minWidth: 0, justifyContent: 'flex-end' }}>
-                        <span style={{ fontFamily: 'var(--font-barlow)', fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {conn.to_title || conn.to_id?.slice(0, 8)}
                         </span>
                         <span className="badge" style={{ background: `${toColor}12`, color: toColor, border: `1px solid ${toColor}20`, flexShrink: 0 }}>
@@ -172,7 +172,7 @@ export default function InsightsClient() {
                         </span>
                       </div>
                       {conn.score && (
-                        <span style={{ fontFamily: 'var(--font-ibm-plex-mono)', fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, marginLeft: 8 }}>
+                        <span style={{ fontFamily: 'var(--font-data)', fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, marginLeft: 8 }}>
                           {Math.round(conn.score * 100)}%
                         </span>
                       )}

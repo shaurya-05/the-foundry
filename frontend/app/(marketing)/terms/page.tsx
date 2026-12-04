@@ -11,7 +11,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-off-white font-archivo">
       <header className="border-b border-n200 px-6 py-4">
         <div className="mx-auto max-w-3xl flex items-center justify-between">
-          <Link href="/" className="font-archivo-black text-lg text-ink no-underline">
+          <Link href="/" className="font-label font-bold text-lg text-ink no-underline">
             FOUND<span className="text-arc-cyan-deep">3</span>RY
           </Link>
           <div className="flex gap-6 text-xs font-mono uppercase tracking-wider text-n600">
@@ -23,7 +23,7 @@ export default function TermsPage() {
 
       <main className="mx-auto max-w-3xl px-6 py-16">
         <EyebrowLabel number="01" keyword={`Last updated · ${LAST_UPDATED}`} />
-        <h1 className="font-archivo-black text-5xl text-ink leading-none mt-3 mb-8">
+        <h1 className="font-label font-bold text-5xl text-ink leading-none mt-3 mb-8">
           Terms.
         </h1>
 
@@ -175,7 +175,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-10">
-      <h2 className="font-archivo-black text-xl text-ink mb-3 uppercase tracking-tight">{title}</h2>
+      <h2 className="font-label font-bold text-xl text-ink mb-3 uppercase tracking-tight">{title}</h2>
       <div className="text-base text-n700 leading-relaxed space-y-3">{children}</div>
     </section>
   )
