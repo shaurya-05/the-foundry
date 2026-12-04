@@ -15,7 +15,7 @@ Tokens live in `frontend/styles/globals.css` ("Instrument system"); the type rol
 | Text | Barlow 400/500/600 | `--font-ui` | UI copy, brief lines, H3RO's answers |
 | Data | IBM Plex Mono 400/500 | `--font-data` | Dates, counts, ids, source tags, receipts |
 
-All three are SIL OFL, loaded through `next/font/google` (self-hosted at build). Barlow's lineage is road signage
+All three are SIL OFL, self-hosted from `frontend/app/fonts` via `next/font/local` (licences in `LICENSES.md`; the build never fetches from Google, which once failed CI). Barlow's lineage is road signage
 and gauge lettering; Plex Mono's is the typewriter. Six families used to load; the mix, not any one face, was the
 problem. **No italic face is loaded**, so nothing in the UI may be italic (a browser would fake the slant); emphasis is
 weight. Do not add a family without removing one.

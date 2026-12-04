@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Barlow_Condensed, Barlow, IBM_Plex_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import '../styles/globals.css'
 import { ThemeProvider } from '@/lib/theme'
 // Phase 2 §3.6 — AuthProvider lives in (app)/layout.tsx, NOT root.
@@ -13,23 +13,34 @@ import { ThemeProvider } from '@/lib/theme'
 // open-licensed (SIL OFL). Six families used to load here (Archivo, Archivo Black and Plex Serif
 // are gone): the mix, not any one face, was what made the UI read as unrelated parts.
 // The semantic names (--font-label/--font-ui/--font-data) are defined in styles/globals.css.
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+// Self-hosted (app/fonts, licences in LICENSES.md), not next/font/google: that loader fetches from
+// fonts.googleapis.com at build time, and when that response is malformed the whole build fails
+// (it failed CI on PR #9, 2026-11-28, with an error that had nothing to do with the code).
+const barlowCondensed = localFont({
+  src: [
+    { path: './fonts/BarlowCondensed-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/BarlowCondensed-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/BarlowCondensed-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-barlow-condensed',
   display: 'swap',
 })
 
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const barlow = localFont({
+  src: [
+    { path: './fonts/Barlow-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Barlow-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Barlow-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-barlow',
   display: 'swap',
 })
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const ibmPlexMono = localFont({
+  src: [
+    { path: './fonts/IBMPlexMono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/IBMPlexMono-500.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-ibm-plex-mono',
   display: 'swap',
 })
