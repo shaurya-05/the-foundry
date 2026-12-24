@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from app.services import job_record
 from app.services import workspace_tool as ws
-from app.services.agent_tool_routing import (claims_a_change, is_plain_question, is_task_request,
+from app.services.agent_tool_routing import (claims_a_change, is_plain_question, is_task_request, is_records_question,
                                              select_tool_definitions)
 
 TODAY = date(2026, 3, 10)
@@ -75,6 +75,19 @@ class Matching(unittest.TestCase):
                                 ("push it to tomorrow", "2026-12-25"), ("move it to next Monday", "2026-12-28"),
                                 ("in 2 weeks", "2027-01-07"), ("call the Friday club", None)):
             self.assertEqual(ws.date_from_words(words, thursday), expected, words)
+
+    def test_it_means_the_task_named_in_the_same_sentence(self):
+        tasks = [{"title": "Ship the new pricing page"}, {"title": "Send Hearth supplier purchase order"}]
+        said = "I sent the supplier purchase order, mark it done."
+        args = {"task": "Send Hearth supplier purchase order", "status": "completed"}
+        answered = "Ship the new pricing page and Send Hearth supplier purchase order are overdue."
+        self.assertEqual(ws.resolve_that_one(args, said, answered, tasks), args)
+
+    def test_list_questions_stand_alone(self):
+        for q in ("What is overdue?", "What is blocked right now?", "Which tasks are due this week?"):
+            self.assertTrue(is_records_question(q), q)
+        for q in ("How long has it been stuck?", "Which of those is overdue?", "And what is blocked?", "Mark it done"):
+            self.assertFalse(is_records_question(q), q)
 
     def test_that_one_means_the_task_just_named(self):
         args = ws.resolve_that_one({"task": "Send supplier order"}, "ok mark that one in progress",

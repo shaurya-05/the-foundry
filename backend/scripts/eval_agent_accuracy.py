@@ -184,6 +184,22 @@ FINAL = [
 ]
 
 
+# The presentation script, in order. Each case replays what comes before it in one conversation.
+_SEQ = ["What is blocked right now?", "How long has it been stuck?", "What is overdue?",
+        "I sent the supplier purchase order, mark it done.", "Add a task to chase the Acme invoice, due Friday.",
+        "What did the competitor pricing watch find?"]
+DEMO = [
+    {"id": "d_blocked", "turns": _SEQ[:1], "need": [["stripe"]]},
+    {"id": "d_stuck", "turns": _SEQ[:2], "need": [["9 days", "nine days"]]},
+    {"id": "d_overdue", "turns": _SEQ[:3], "need": [["pricing page"], ["purchase order"]], "forbid": [r"blocked"]},
+    {"id": "d_done", "turns": _SEQ[:4],
+     "check": lambda db, ws: status_of(db, ws, "%purchase order%") in ("completed", "done")},
+    {"id": "d_add", "turns": _SEQ[:5], "check": lambda db, ws: scalar(
+        db, "SELECT COUNT(*) FROM tasks WHERE workspace_id=? AND title LIKE '%Acme invoice%' AND due_date IS NOT NULL", ws) == 1},
+    {"id": "d_watch", "turns": _SEQ[:6], "need": [["freshbooks"]]},
+    {"id": "d_focus", "q": "What should I focus on today?", "need": [["purchase order"]]},
+]
+
 async def ask(ws_url: str, api: str, token: str, message: str, thread_id: str | None):
     """One turn, exactly as the UI does it: approve memory/task confirmations, refuse file and system access."""
     tools, answer, thread = [], "", thread_id
@@ -237,7 +253,7 @@ async def main() -> int:
     ap.add_argument("--api", default="http://127.0.0.1:8010")
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--only")
-    ap.add_argument("--set", choices=("core", "holdout", "fresh", "final"), default="core")
+    ap.add_argument("--set", choices=("core", "holdout", "fresh", "final", "demo"), default="core")
     ap.add_argument("--out")
     a = ap.parse_args()
     if not any(h in a.api for h in ("localhost", "127.0.0.1")):
@@ -249,7 +265,7 @@ async def main() -> int:
     db.create_function("now", 0, lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
     user, ws = db.execute("SELECT id, workspace_id FROM users WHERE email=?", (S.EMAIL,)).fetchone()
     db.execute("UPDATE users SET email_verified=1 WHERE id=?", (user,))
-    cases = [c for c in {"core": CASES, "holdout": HOLDOUT, "fresh": FRESH, "final": FINAL}[a.set] if not a.only or c["id"] in a.only.split(",")]
+    cases = [c for c in {"core": CASES, "holdout": HOLDOUT, "fresh": FRESH, "final": FINAL, "demo": DEMO}[a.set] if not a.only or c["id"] in a.only.split(",")]
     results = []
     for rep in range(a.reps):
         for c in cases:

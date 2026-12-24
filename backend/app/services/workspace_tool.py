@@ -124,11 +124,17 @@ def render_snapshot(snap: dict, today: date, max_open: int = MAX_OPEN) -> str:
     return "\n".join(out)
 
 
+def names_a_task(words: str, tasks: list[dict]) -> bool:
+    """Does the sentence itself say which task? Two shared content words with a title is enough."""
+    return any(len(_words(t["title"]) & _words(words)) >= 2 for t in tasks)
+
+
 def resolve_that_one(args: dict, founder_words: str, last_answer: str, tasks: list[dict]) -> dict:
     """"Mark that one in progress": the task is the one H3RO just named, if it named exactly one."""
     pointed = re.search(r"\b(mark|update|change|move|close|push|tick|set|bump|cross) (it|that one|this one|that|this|that task|this task)\b",
                         founder_words, re.I)
-    if not pointed:
+    # "I sent the supplier order, mark it done": "it" is in this sentence, not in H3RO's last answer.
+    if not pointed or names_a_task(founder_words, tasks):
         return args
     named = [t["title"] for t in tasks if t["title"].lower() in last_answer.lower()]
     if len(named) > 1:

@@ -77,3 +77,14 @@ def select_tool_definitions(definitions: list[dict], message: str, previous: str
         return True
 
     return [d for d in definitions if wanted(d.get("function", {}).get("name", ""))]
+
+
+_RECORDS_QUESTION = re.compile(
+    r"^\s*(what|which|how many|show|list)\b.*\b(overdue|late|blocked|stuck|due|in progress|high.priority|open tasks?)\b", re.I)
+_REFERS_BACK = re.compile(r"\b(it|its|that|those|them|they|this one|these|one|ones|also|else|instead|again|and)\b", re.I)
+
+
+def is_records_question(message: str) -> bool:
+    """"What is overdue?": answerable from the workspace alone, with no word pointing at an earlier turn."""
+    return bool(_RECORDS_QUESTION.search(message or "")) and not _REFERS_BACK.search(message or "")
+

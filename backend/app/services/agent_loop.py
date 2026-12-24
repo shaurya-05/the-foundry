@@ -73,7 +73,7 @@ from app.services.agent_search_before_build import (
     search_before_build_payload,
     user_wants_fresh_build,
 )
-from app.services.agent_tool_routing import claims_a_change, is_action_request, is_plain_question, is_task_request, select_tool_definitions
+from app.services.agent_tool_routing import claims_a_change, is_action_request, is_plain_question, is_records_question, is_task_request, select_tool_definitions
 from app.services.model_gateway import get_provider
 
 log = structlog.get_logger()
@@ -117,10 +117,10 @@ def _recover_garbled_tool_call(text: str) -> Optional[list[dict[str, Any]]]:
 
     if TOOL_REGISTRY:
         names_pattern = "|".join(re.escape(n) for n in TOOL_REGISTRY)
-        bare_re = re.compile(rf'\b({names_pattern})\b\s*\(?\s*(\{{[^{{}}]*\}})', re.DOTALL)
+        bare_re = re.compile(rf'\b({names_pattern})\b\s*\(?\s*(\{{[^{{}}]*\}})', re.DOTALL | re.IGNORECASE)
         match = bare_re.search(text)
         if match:
-            name, args_json = match.group(1), match.group(2)
+            name, args_json = match.group(1).lower(), match.group(2)
             try:
                 json.loads(args_json)
                 return [{"id": "recovered-0", "name": name, "arguments": args_json}]
@@ -276,7 +276,7 @@ async def run_agent_loop(
     if not _web.is_configured():
         _system += (" There is no live internet access right now. Latest findings listed under WATCHES are real: report them "
                     "when asked about news. For other outside-world questions say you cannot look that up.")
-    snapshot: dict = {}
+    snapshot: dict = {"tasks": []}
     try:
         snapshot = await _ws.load_snapshot(ctx.workspace_id, ctx.user_id)
         _system += "\n\n" + _ws.render_snapshot(snapshot, today, max_open=40 if window > 6000 else 20)
@@ -306,8 +306,11 @@ async def run_agent_loop(
             "role": "user",
             "content": f"[prior_conversations digest]:\n{cross_thread_context.strip()[:digest_chars]}",
         })
-    # Full prior conversation so H3RO holds memory of the thread.
-    for turn in (history or []):
+    # Full prior conversation so H3RO holds memory of the thread. Not for a self-contained message (a question
+    # about the records, or a change that names its task): the 7B planner copies its previous answer instead
+    # of reading the list or calling the tool.
+    standalone = is_records_question(goal) or (is_task_request(goal) and _ws.names_a_task(goal, snapshot["tasks"]))
+    for turn in ([] if standalone else history or []):
         role = turn.get("role")
         content = (turn.get("content") or "").strip()
         if role in ("user", "assistant") and content:
@@ -427,6 +430,7 @@ async def run_agent_loop(
 
     reflect_retries = 0
     claim_retried = False
+    unbacked = False  # it said it had changed something when it had not
     changed = False
     done_calls: set[tuple[str, str]] = set()
 
@@ -481,7 +485,7 @@ async def run_agent_loop(
                 answer = response_text or "I don't have a final answer to give."
                 # A tool's name in an answer is a failed tool call or leaked plumbing, never something to show.
                 leaked = "|".join(re.escape(n) for n in TOOL_REGISTRY if "_" in n) or "(?!)"
-                if re.search(rf"\b({leaked})\b", answer):
+                if re.search(rf"\b({leaked})\b", answer, re.IGNORECASE):
                     if not claim_retried:
                         claim_retried = True
                         messages.append({"role": "user", "content": "Answer my question directly, in plain sentences, from the "
@@ -490,9 +494,9 @@ async def run_agent_loop(
                         continue
                     answer = "I couldn't answer that one. Try asking it another way."
                 # A claimed change with no write behind it is the worst answer this product can give.
-                if action_goal and not changed and claims_a_change(answer):
+                if action_goal and not changed and (unbacked or claims_a_change(answer)):
                     if not claim_retried:
-                        claim_retried = True
+                        claim_retried = unbacked = True
                         messages.append({"role": "assistant", "content": answer})
                         messages.append({"role": "user", "content": "Nothing has been changed: you did not call a tool. "
                                          "Call the right tool now, or say plainly that you have not changed anything."})
