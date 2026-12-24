@@ -106,6 +106,9 @@ services:
       - app/services/system_files_tool.py
       - app/services/system_action_tool.py
       - app/services/watch_tool.py
+      - app/services/agent_tool_routing.py
+      - app/services/job_record.py
+      - app/routers/jobs.py
       - app/routers/copilot.py
       - app/routers/agent.py
       - app/routers/agents.py
@@ -188,6 +191,7 @@ services:
       - app/services/brief_git.py
       - app/services/brief_compose.py
       - app/services/brief_tool.py
+      - app/services/workspace_tool.py
       - app/routers/projects.py
       - app/routers/tasks.py
       - app/routers/ventures.py

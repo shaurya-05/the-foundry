@@ -68,6 +68,13 @@ try { $tags = (Invoke-RestMethod "http://127.0.0.1:11434/api/tags" -TimeoutSec 5
 catch { throw "Ollama is not running on :11434. Start Ollama, then re-run." }
 if ($tags -notcontains $Model) { throw "Model $Model is not pulled. Run: ollama pull $Model" }
 Ok "Ollama up, $Model present"
+# Same weights, 8K context window and low temperature: see backend\models\h3ro-planner.Modelfile.
+$Planner = "found3ry-planner"
+$modelfile = Join-Path $env:TEMP "h3ro-planner.Modelfile"
+(Get-Content (Join-Path $Backend "models\h3ro-planner.Modelfile")) -replace '^FROM .*', "FROM $Model" | Set-Content $modelfile -Encoding ascii
+cmd /c "ollama create $Planner -f ""$modelfile"" >NUL 2>&1"
+if ($LASTEXITCODE -ne 0) { throw "could not create the $Planner model from $Model." }
+Ok "$Planner ready (8K context, temperature 0)"
 if ($Repo -and -not (Test-Path (Join-Path $Repo ".git"))) { throw "-Repo '$Repo' is not a git repository." }
 
 # ---------------------------------------------------------------- clean state
@@ -81,6 +88,9 @@ Ok "fresh database path $Db"
 Step "Backend (SQLite, local models, local repos on)"
 $env:DATABASE_BACKEND = "sqlite"; $env:SQLITE_DB_PATH = $Db; $env:CACHE_BACKEND = "memory"; $env:GRAPH_BACKEND = "none"
 $env:ENABLE_LOCAL_REPOS = "1"; $env:ALLOWED_ORIGINS = $Web
+$env:H3RO_PLANNER_MODEL = $Planner; $env:AGENT_CONTEXT_TOKENS = "8192"
+$env:JOB_RECORD_DIR = Join-Path $Dir "node"   # this demo's own signing key and ledger
+Remove-Item (Join-Path $env:JOB_RECORD_DIR "job_records.jsonl") -Force -ErrorAction SilentlyContinue
 $beLog = Join-Path $Dir "backend.log"
 $be = Start-Process -FilePath $Py -ArgumentList @("-m","uvicorn","app.main:app","--port","$ApiPort","--log-level","warning") `
         -WorkingDirectory $Backend -RedirectStandardOutput $beLog -RedirectStandardError "$beLog.err" -WindowStyle Hidden -PassThru
@@ -135,10 +145,10 @@ Ok "frontend answering on $Web"
 # ---------------------------------------------------------------- warm the model
 Step "Warm the planner model (so the first answer is not a cold load)"
 $t0 = Get-Date
-$warmBody = @{ model = $Model; prompt = "ok"; stream = $false; keep_alive = "4h"; options = @{ num_predict = 1 } } | ConvertTo-Json
+$warmBody = @{ model = $Planner; prompt = "ok"; stream = $false; keep_alive = "4h"; options = @{ num_predict = 1 } } | ConvertTo-Json
 try { Invoke-RestMethod "http://127.0.0.1:11434/api/generate" -Method Post -Body $warmBody -ContentType "application/json" -TimeoutSec 180 | Out-Null
-      Ok ("$Model loaded in the GPU and held for 4 h ({0:N1}s to load)" -f ((Get-Date) - $t0).TotalSeconds) }
-catch { Bad "could not load $Model : $($_.Exception.Message)" }
+      Ok ("$Planner loaded in the GPU and held for 4 h ({0:N1}s to load)" -f ((Get-Date) - $t0).TotalSeconds) }
+catch { Bad "could not load $Planner : $($_.Exception.Message)" }
 
 # ---------------------------------------------------------------- go / no-go
 Step "Go / no-go"
@@ -165,7 +175,7 @@ try {
 
 if (-not (Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue)) { Bad "Ollama not listening" }
 $ps = (Invoke-RestMethod "http://127.0.0.1:11434/api/ps").models.name
-if ($ps -contains $Model) { Ok "$Model is resident in the GPU" } else { Bad "$Model is not resident" }
+if ($ps -contains "${Planner}:latest") { Ok "$Planner is resident in the GPU" } else { Bad "$Planner is not resident" }
 try { $gpu = (& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>$null); if ($gpu) { Note "GPU memory used/total: $gpu" } } catch {}
 Note "Network: the rules brief and local-repo reading need none. Turn Wi-Fi off before you start if the room allows."
 

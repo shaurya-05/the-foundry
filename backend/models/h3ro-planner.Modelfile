@@ -1,0 +1,9 @@
+# H3RO's local planner: the same weights as qwen2.5:7b-instruct with two settings the OpenAI-compatible
+# API cannot pass per request. The default 4,096-token window silently drops the oldest context, and the
+# default temperature (0.8) makes the same question answer differently (0 and a fixed seed do not). Creating it downloads nothing:
+#   ollama create found3ry-planner -f backend/models/h3ro-planner.Modelfile
+# Run the backend with H3RO_PLANNER_MODEL=found3ry-planner and AGENT_CONTEXT_TOKENS=8192.
+FROM qwen2.5:7b-instruct
+PARAMETER num_ctx 8192
+PARAMETER temperature 0
+PARAMETER seed 7

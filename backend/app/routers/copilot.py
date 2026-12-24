@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import re
 from typing import Optional
 
@@ -20,6 +21,9 @@ from app.services.memory_knowledge import (
 from app.services.identity import check_limit, increment_usage
 from app.services.agent_tools import resolve_pending_call, create_pending_call, await_frontend_response, ToolContext
 from app.services.agent_loop import run_agent_loop
+import time
+from datetime import datetime, timezone
+from app.services import job_record
 from app.db.postgres import get_pool
 from app.services.identity import AuthContext, require_auth
 
@@ -158,11 +162,39 @@ async def _append_conversation_memory(
         a = a[:317] + "…"
     if not u or not a:
         return
-    text = f"Thread {thread_id[:8]}… · Founder asked: {u} · H3RO: {a}"
+    # Only the founder's own statements become durable memory. H3RO's answers used to be written back here,
+    # so one wrong answer became a "fact" that every later turn repeated. Questions teach nothing.
+    if u.endswith("?"):
+        return
+    text = f"Thread {thread_id[:8]}… · Founder said: {u}"
     try:
         await append_memory_entry(workspace_id, user_id, text, source="conversation_digest")
     except Exception as e:
         log.warning("conversation_memory_append_failed", error=str(e)[:200])
+
+
+async def _record_job(auth, thread_id, request: str, answer: str, stats: dict, started, seconds: float) -> Optional[dict]:
+    """Sign what just happened. A failure here is logged and never costs the founder their answer."""
+    # Local installs only (or where an operator names a ledger). Account deletion does not purge this file,
+    # so a hosted, multi-user server must not start keeping one by default.
+    if not stats or not (os.getenv("JOB_RECORD_DIR") or os.getenv("DATABASE_BACKEND", "").lower() == "sqlite"):
+        return None
+    body = {
+        "workspace": auth.workspace_id, "user": auth.user_id, "thread": thread_id,
+        "started_at": started.isoformat(), "duration_ms": round(seconds * 1000),
+        **{k: stats.get(k) for k in ("model", "provider", "endpoint_host", "model_calls", "model_ms", "tokens_in", "tokens_out", "changes")},
+        "tools": sorted(set(stats.get("tools") or [])),
+        "request_sha256": job_record.digest(request), "answer_sha256": job_record.digest(answer),
+    }
+    try:
+        record = await asyncio.to_thread(job_record.append, body)
+    except Exception as e:
+        log.warning("job_record_failed", error=str(e)[:200])
+        return None
+    return {"type": "job_record", "id": record["body"]["id"], "model": body["model"],
+            "local": body["endpoint_host"] in ("localhost", "127.0.0.1", "::1"), "host": body["endpoint_host"],
+            "duration_ms": body["model_ms"], "tokens": (body["tokens_in"] or 0) + (body["tokens_out"] or 0),
+            "hash": record["hash"]}
 
 
 async def _maybe_learn_h3ro_style(user_id: str, user_message: str) -> None:
@@ -298,15 +330,20 @@ async def copilot_message_ws(websocket: WebSocket):
         await websocket.send_json({'type': 'thread_id', 'thread_id': thread_id})
         ctx = ToolContext(workspace_id=auth.workspace_id, user_id=auth.user_id, thread_id=thread_id)
         final_text = ""
+        stats: dict = {}
+        started, t0 = datetime.now(timezone.utc), time.monotonic()
         try:
             async for event in run_agent_loop(
-                req.message, ctx, history=history, cross_thread_context=cross_digest or None,
+                req.message, ctx, history=history, cross_thread_context=cross_digest or None, stats=stats,
             ):
                 await websocket.send_json(event)
                 if event["type"] == "agent_final":
                     final_text = event["answer"]
                 elif event["type"] == "agent_stopped":
                     final_text = event["partial_answer"]
+            record = await _record_job(auth, thread_id, req.message, final_text, stats, started, time.monotonic() - t0)
+            if record:
+                await websocket.send_json(record)
             await websocket.send_json({"type": "done"})
             if final_text:
                 async with pool.acquire() as conn:

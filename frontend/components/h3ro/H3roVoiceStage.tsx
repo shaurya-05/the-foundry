@@ -46,6 +46,7 @@ type Exchange = {
   a: string
   ts: Date
   model?: string
+  record?: { id: string; model: string; local: boolean; host: string | null; duration_ms: number; tokens: number }
   limitExceeded?: boolean
   sources?: SourceCard[]
 }
@@ -141,9 +142,9 @@ function recentChatRefsBlock(): string {
 
 const STARTERS = [
   'What should I focus on this week?',
-  'Search the web for the latest AI funding news.',
-  'What files do I have available?',
-  'Help me prepare for an investor conversation.',
+  'What is overdue?',
+  'What is blocked right now?',
+  'Add a task to follow up with my accountant.',
 ]
 
 function formatObservation(tool: string, result: unknown): SourceCard | null {
@@ -202,7 +203,8 @@ function formatObservation(tool: string, result: unknown): SourceCard | null {
       body: [data?.headline, basis].filter(Boolean).join('\n') || 'Read today\'s brief',
     }
   }
-  if (tool === 'memory_read' || tool === 'memory_write') return null
+  // These are reported in H3RO's own reply; a raw JSON card under it adds nothing.
+  if (['memory_read', 'memory_write', 'task_create', 'task_update', 'create_watch', 'cancel_watch', 'reflect'].includes(tool)) return null
   const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2)
   return { id, kind: 'trace', title: tool, body: text.slice(0, 2000) }
 }
@@ -228,7 +230,7 @@ export default function H3roVoiceStage() {
   const [quietInput, setQuietInput] = useState('')
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([])
   const [pendingTool, setPendingTool] = useState<string | null>(null)
-  const [memoryConfirm, setMemoryConfirm] = useState<{ callId: string; text: string; source: string } | null>(null)
+  const [memoryConfirm, setMemoryConfirm] = useState<{ callId: string; text: string; source: string; kind?: 'task' } | null>(null)
   const [systemActionConfirm, setSystemActionConfirm] = useState<{
     callId: string
     action: string
@@ -648,6 +650,9 @@ export default function H3roVoiceStage() {
             source: chunk.source || 'agent_inferred',
           })
           setStatus('Confirm memory save…')
+        } else if (chunk.type === 'agent_confirm_action') {
+          setMemoryConfirm({ callId: chunk.call_id, text: chunk.description, source: '', kind: 'task' })
+          setStatus('Waiting for your approval…')
         } else if (chunk.type === 'agent_confirm_system_action') {
           setSystemActionConfirm({
             callId: chunk.call_id,
@@ -662,7 +667,7 @@ export default function H3roVoiceStage() {
           }
         } else if (chunk.type === 'agent_observation') {
           setPendingTool(null)
-          if (chunk.tool === 'memory_write') setMemoryConfirm(null)
+          if (chunk.tool === 'memory_write' || chunk.tool === 'task_create' || chunk.tool === 'task_update') setMemoryConfirm(null)
           if (chunk.tool === 'system_action') setSystemActionConfirm(null)
           const card = formatObservation(chunk.tool, chunk.result)
           if (card) {
@@ -683,6 +688,12 @@ export default function H3roVoiceStage() {
           setExchanges(prev => {
             const c = [...prev]
             c[c.length - 1] = { ...c[c.length - 1], a: c[c.length - 1].a + chunk.text }
+            return c
+          })
+        } else if (chunk.type === 'job_record') {
+          setExchanges(prev => {
+            const c = [...prev]
+            c[c.length - 1] = { ...c[c.length - 1], record: chunk }
             return c
           })
         } else if (chunk.type === 'model_used') {
@@ -743,9 +754,9 @@ export default function H3roVoiceStage() {
 
   async function confirmMemoryWrite(approved: boolean) {
     if (!memoryConfirm) return
-    const callId = memoryConfirm.callId
+    const { callId, kind } = memoryConfirm
     setMemoryConfirm(null)
-    setStatus(approved ? 'Saving…' : 'Skipped memory save')
+    setStatus(approved ? 'Saving…' : kind === 'task' ? 'Left unchanged' : 'Skipped memory save')
     await submitToolResult(callId, { approved })
   }
 
@@ -1059,29 +1070,31 @@ export default function H3roVoiceStage() {
           border: '1px solid var(--color-arc-cyan)',
         }}>
           <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
-            Save to durable memory?
+            {memoryConfirm.kind === 'task' ? 'Make this change?' : 'Save to durable memory?'}
           </div>
           <div style={{
             fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-n600)',
             marginBottom: 10, lineHeight: 1.45,
           }}>
             {memoryConfirm.text}
-            <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-data)', fontSize: 10, opacity: 0.7 }}>
-              source · {memoryConfirm.source}
-            </span>
+            {memoryConfirm.source && (
+              <span style={{ display: 'block', marginTop: 4, fontFamily: 'var(--font-data)', fontSize: 10, opacity: 0.7 }}>
+                source · {memoryConfirm.source}
+              </span>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => confirmMemoryWrite(true)} style={{
               background: 'var(--color-arc-cyan)', color: 'var(--color-ink)', border: 'none',
               padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontWeight: 700, fontSize: 12,
             }}>
-              Save
+              {memoryConfirm.kind === 'task' ? 'Approve' : 'Save'}
             </button>
             <button type="button" onClick={() => confirmMemoryWrite(false)} style={{
               background: 'transparent', border: '1px solid var(--border)',
               padding: '6px 12px', borderRadius: 'var(--r-ctl)', cursor: 'pointer', fontSize: 12,
             }}>
-              Skip
+              {memoryConfirm.kind === 'task' ? 'Cancel' : 'Skip'}
             </button>
           </div>
         </div>
@@ -1397,6 +1410,16 @@ export default function H3roVoiceStage() {
                       {status || 'Thinking…'}
                     </span>
                   ) : null}
+                  {ex.record && (
+                    <div title={`Signed job record ${ex.record.id}`} style={{
+                      marginTop: 8, fontFamily: 'var(--font-data)', fontSize: 11, color: 'var(--color-n400)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}>
+                      {ex.record.model} · {ex.record.local ? 'this machine' : ex.record.host || 'provider cloud'}
+                      {' · '}{(ex.record.duration_ms / 1000).toFixed(1)} s model time · {ex.record.tokens} tokens
+                      {' · '}signed record {ex.record.id.slice(0, 8)}
+                    </div>
+                  )}
                 </div>
               )
             })}

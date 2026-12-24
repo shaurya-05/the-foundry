@@ -197,6 +197,25 @@ function pullModel(tag, onProgress) {
   })
 }
 
+/**
+ * H3RO's planner is the factual model with a bigger context window and a low temperature, two settings
+ * the OpenAI-compatible API cannot pass per request. Creating it reuses the pulled weights (no download).
+ * Returns the env to add; an empty object leaves the app on the plain model.
+ * Mirrors backend/models/h3ro-planner.Modelfile.
+ */
+async function ensurePlannerModel(baseModel = REQUIRED_MODELS[1]) {
+  try {
+    await requestJson('POST', '/api/create', {
+      body: { model: 'found3ry-planner', from: baseModel, parameters: { num_ctx: 8192, temperature: 0, seed: 7 }, stream: false },
+      timeoutMs: 30000,
+    })
+    return { H3RO_PLANNER_MODEL: 'found3ry-planner', AGENT_CONTEXT_TOKENS: '8192' }
+  } catch (err) {
+    console.warn('[ollama] planner model not created:', err.message || err)
+    return {}
+  }
+}
+
 function openDownloadPage() {
   // Lazy-require so checkReachable/pullModel stay testable from plain Node.
   const { shell } = require('electron')
@@ -209,5 +228,6 @@ module.exports = {
   checkReachable,
   missingModels,
   pullModel,
+  ensurePlannerModel,
   openDownloadPage,
 }

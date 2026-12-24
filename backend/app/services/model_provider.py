@@ -583,7 +583,7 @@ if os.getenv("USE_LOCAL_CLASSIFIER") == "1":
 
 if os.getenv("USE_LOCAL_FACTUAL") == "1":
     _ollama_base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
-    _ollama_model = os.getenv("OLLAMA_FACTUAL_MODEL", "qwen2.5:7b-instruct")
+    _ollama_model = os.getenv("H3RO_PLANNER_MODEL") or os.getenv("OLLAMA_FACTUAL_MODEL", "qwen2.5:7b-instruct")
     os.environ.setdefault("OLLAMA_API_KEY", "ollama-local")
     _FALLBACK_REGISTRY["FACTUAL"] = OpenAICompatibleProvider(
         api_key_env="OLLAMA_API_KEY",
