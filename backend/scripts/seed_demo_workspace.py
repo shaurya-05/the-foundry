@@ -111,6 +111,9 @@ def seed(db: sqlite3.Connection, ws: str, user: str) -> dict:
                  "FreshBooks added a studio plan at 19 dollars a month", ts(0.5), ts(0.5)))
     cur.execute("INSERT INTO activity_events (workspace_id, user_id, type, title, created_at) VALUES (?,?, 'task_completed', ?, ?)",
                 (ws, user, "Task completed: Publish the case study", ts(1)))
+    # A demo account is new, so it would get the free plan's 25-message cap and stop mid-presentation.
+    cur.execute("UPDATE workspaces SET plan='growth' WHERE id=?", (ws,))
+    cur.execute("DELETE FROM usage_tracking WHERE workspace_id=?", (ws,))
     memory = [
         {"text": "Raising a seed round in Q1, aiming to close by the end of March", "source": "user_stated", "created_at": NOW.__sub__(timedelta(days=2)).isoformat()},
         {"text": "Decided to delay the Hearth launch until the supplier purchase order ships", "source": "conversation_digest", "created_at": (NOW - timedelta(days=5)).isoformat()},

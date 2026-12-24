@@ -81,7 +81,7 @@ from app.routers import (
     copilot, context, notifications, command, launchpad,
     blueprint, workspace, auth, subscription, analytics,
     oauth, webhooks, agent, ventures, billing, admin,
-    watches, cloud_sync, access, observability, brief,
+    watches, cloud_sync, access, observability, brief, jobs,
 )
 
 @asynccontextmanager
@@ -125,6 +125,7 @@ async def lifespan(app: FastAPI):
             system_files_tool,
             watch_tool,
             brief_tool,
+            workspace_tool,
         )
         # Phase 6c: allowlisted system actions — OFF by default everywhere
         # except the desktop sidecar (ENABLE_SYSTEM_ACTIONS=1 via env.js).
@@ -335,6 +336,7 @@ app.include_router(admin.router)
 app.include_router(watches.router)
 app.include_router(cloud_sync.router)
 app.include_router(brief.router)
+app.include_router(jobs.router)
 app.include_router(access.router)
 app.include_router(access.audit_router)
 app.include_router(observability.router)

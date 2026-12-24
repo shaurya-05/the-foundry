@@ -3,6 +3,7 @@ const path = require('path')
 const { loadRawEnv, buildBackendEnv, buildFrontendEnv, resolvePorts } = require('./lib/env')
 const { startBackend, startFrontend, waitForHttp, stopAll } = require('./lib/sidecars')
 const { registerSetupIpc } = require('./lib/setup-ipc')
+const { ensurePlannerModel } = require('./lib/ollama')
 const { cloudByokBackendEnv } = require('./lib/cloud-byok')
 const { checkForUpdatesInBackground } = require('./lib/auto-update')
 const { registerSystemActionIpc } = require('./lib/system-action-ipc')
@@ -101,6 +102,7 @@ async function startSidecarsAndWindow(envOverlay) {
 
   const backendEnv = {
     ...buildBackendEnv(raw, ports),
+    ...(await ensurePlannerModel(raw.OLLAMA_FACTUAL_MODEL)),
     ...(envOverlay || {}),
   }
   const frontendEnv = buildFrontendEnv(ports)

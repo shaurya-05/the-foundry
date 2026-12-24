@@ -34,6 +34,7 @@ interface Message {
   callId?: string
   source?: string
   resolved?: 'approved' | 'declined'
+  kind?: 'task'
 }
 
 interface ForgeCopilotProps {
@@ -200,6 +201,11 @@ export default function ForgeCopilot({ onClose, commandCenter = false }: ForgeCo
             ...prev.filter(m => m.role !== 'typing'),
             { id: `${Date.now()}-ao-${chunk.iteration}-${chunk.tool}`, role: 'trace', content: `← ${summary.slice(0, 300)}` },
             { id: Date.now() + 't4', role: 'typing', content: '' },
+          ])
+        } else if (chunk.type === 'agent_confirm_action') {
+          setMessages(prev => [
+            ...prev.filter(m => m.role !== 'typing'),
+            { id: `confirm-${chunk.call_id}`, role: 'confirm', kind: 'task', content: chunk.description, callId: chunk.call_id },
           ])
         } else if (chunk.type === 'agent_confirm_write') {
           setMessages(prev => [
@@ -603,17 +609,17 @@ function MessageBubble({ msg, onConfirmWrite }: { msg: Message; onConfirmWrite: 
         padding: '10px 12px', background: 'var(--color-vellum)', borderRadius: 'var(--r-panel)',
       }}>
         <div style={{ fontSize: 10, fontFamily: 'var(--font-data)', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-n600)', marginBottom: 6 }}>
-          Remember this?
+          {msg.kind === 'task' ? 'Make this change?' : 'Remember this?'}
         </div>
         <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, marginBottom: 8 }}>{msg.content}</div>
         {msg.resolved ? (
           <div style={{ fontSize: 11, fontFamily: 'var(--font-data)', color: 'var(--color-n600)' }}>
-            {msg.resolved === 'approved' ? '✓ Saved' : '✗ Not saved'}
+            {msg.resolved === 'approved' ? (msg.kind === 'task' ? '✓ Approved' : '✓ Saved') : (msg.kind === 'task' ? '✗ Cancelled' : '✗ Not saved')}
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => onConfirmWrite(msg.callId as string, true)} className="btn btn-primary btn-sm">Save</button>
-            <button onClick={() => onConfirmWrite(msg.callId as string, false)} className="btn btn-sm">Don&apos;t save</button>
+            <button onClick={() => onConfirmWrite(msg.callId as string, true)} className="btn btn-primary btn-sm">{msg.kind === 'task' ? 'Approve' : 'Save'}</button>
+            <button onClick={() => onConfirmWrite(msg.callId as string, false)} className="btn btn-sm">{msg.kind === 'task' ? 'Cancel' : <>Don&apos;t save</>}</button>
           </div>
         )}
       </div>

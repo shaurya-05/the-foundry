@@ -165,6 +165,14 @@ def _public(row_id: str, brief_date: str, created_at: Any, brief: dict, *, throt
     return out
 
 
+async def _tasks_changed_since(pool, workspace_id: str, created_at: Any, now: datetime) -> bool:
+    """Has any task been added or edited since this brief was written?"""
+    async with pool.acquire() as conn:
+        row = await conn.fetchrow("SELECT max(updated_at) AS changed FROM tasks WHERE workspace_id=$1", workspace_id)
+    changed, made = to_dt(row["changed"]) if row else None, to_dt(created_at)
+    return bool(changed and made and changed > made and changed <= now + timedelta(minutes=5))
+
+
 async def get_or_create_brief(workspace_id: str, user_id: str, *, refresh: bool = False,
                               use_llm: Optional[bool] = None, now: Optional[datetime] = None,
                               local_date: Optional[str] = None) -> dict:
@@ -177,6 +185,8 @@ async def get_or_create_brief(workspace_id: str, user_id: str, *, refresh: bool 
             workspace_id, user_id, _db_date(conn, day))
     if row:
         age = (now - (to_dt(row["created_at"]) or now)).total_seconds()
+        if not refresh and await _tasks_changed_since(pool, workspace_id, row["created_at"], now):
+            refresh, age = True, REFRESH_MIN_AGE_S  # a brief that still asks for finished work is wrong, not cached
         if not refresh:
             return _public(row["id"], day.isoformat(), row["created_at"], _payload(row["payload"]))
         if age < REFRESH_MIN_AGE_S:
